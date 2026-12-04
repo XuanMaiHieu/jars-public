@@ -1,0 +1,44 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.7/schema.json",
+  "files": {
+    "includes": [
+      "**",
+      "!**/*.md",
+      "!**/node_modules",
+      "!**/dist",
+      "!**/.expo",
+      "!apps/client/android",
+      "!apps/client/ios",
+      "!apps/client/expo-env.d.ts",
+      "!apps/client/global.css",
+      "!packages/ui/assets",
+      "!docs/design",
+      "!pnpm-lock.yaml",
+      "!packages/db/migrations/migrations.js",
+      "!**/.claude",
+      "!spikes"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "suspicious": {
+        "noExplicitAny": "error"
+      },
+      "correctness": {
+        "noReactNativeRawText": {
+          "level": "error",
+          "options": {
+            "skip": ["AppText", "UiText"]
+          }
+        }
+      }
+    }
+  }
+}

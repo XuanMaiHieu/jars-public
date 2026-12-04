@@ -1,0 +1,29 @@
+{
+  "name": "@jars/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node.ts",
+    "./migrations": {
+      "types": "./src/migrations.d.ts",
+      "default": "./migrations/migrations.js"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate --config drizzle.expo.config.ts && node src/emit-expo-migrations.ts",
+    "db:expo": "node src/emit-expo-migrations.ts",
+    "db:expo:check": "node src/emit-expo-migrations.ts --check",
+    "db:check": "drizzle-kit check"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "better-sqlite3": "^13.1.1",
+    "drizzle-kit": "^0.31.11"
+  }
+}

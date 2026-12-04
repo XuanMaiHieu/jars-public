@@ -1,0 +1,356 @@
+{
+  "version": 1,
+  "glyphColor": "#14171D",
+  "categories": [
+    {
+      "name": "Xăng",
+      "type": "expense",
+      "icon": "local_gas_station",
+      "color": "#F6A04D",
+      "sortOrder": 0
+    },
+    {
+      "name": "Di chuyển",
+      "type": "expense",
+      "icon": "directions_car",
+      "color": "#6CB6FF",
+      "sortOrder": 1
+    },
+    {
+      "name": "Ăn sáng",
+      "type": "expense",
+      "icon": "bakery_dining",
+      "color": "#F5C451",
+      "sortOrder": 2
+    },
+    {
+      "name": "Cafe",
+      "type": "expense",
+      "icon": "coffee",
+      "color": "#D4A373",
+      "sortOrder": 3
+    },
+    {
+      "name": "Sức khỏe",
+      "type": "expense",
+      "icon": "medical_services",
+      "color": "#FF9FB2",
+      "sortOrder": 4
+    },
+    {
+      "name": "Quà",
+      "type": "expense",
+      "icon": "redeem",
+      "color": "#C3A6FF",
+      "sortOrder": 5
+    },
+    {
+      "name": "Ăn trưa",
+      "type": "expense",
+      "icon": "lunch_dining",
+      "color": "#F7B267",
+      "sortOrder": 6
+    },
+    {
+      "name": "Đồ uống",
+      "type": "expense",
+      "icon": "local_drink",
+      "color": "#67D4F0",
+      "sortOrder": 7
+    },
+    {
+      "name": "Phụ kiện",
+      "type": "expense",
+      "icon": "headphones",
+      "color": "#9AD0FF",
+      "sortOrder": 8
+    },
+    {
+      "name": "Giải trí",
+      "type": "expense",
+      "icon": "sports_esports",
+      "color": "#B79CFF",
+      "sortOrder": 9
+    },
+    {
+      "name": "Ăn tối",
+      "type": "expense",
+      "icon": "dinner_dining",
+      "color": "#F2A68B",
+      "sortOrder": 10
+    },
+    {
+      "name": "Đồ ăn vặt",
+      "type": "expense",
+      "icon": "icecream",
+      "color": "#FFC2A1",
+      "sortOrder": 11
+    },
+    {
+      "name": "Làm đẹp",
+      "type": "expense",
+      "icon": "content_cut",
+      "color": "#F28DB2",
+      "sortOrder": 12
+    },
+    {
+      "name": "Gia dụng",
+      "type": "expense",
+      "icon": "chair",
+      "color": "#C8B08A",
+      "sortOrder": 13
+    },
+    {
+      "name": "Đi chợ",
+      "type": "expense",
+      "icon": "shopping_basket",
+      "color": "#B8E06B",
+      "sortOrder": 14
+    },
+    {
+      "name": "Ck cho chị",
+      "type": "expense",
+      "icon": "favorite",
+      "color": "#5ED3C4",
+      "sortOrder": 15
+    },
+    {
+      "name": "Nhậu",
+      "type": "expense",
+      "icon": "sports_bar",
+      "color": "#E8B14A",
+      "sortOrder": 16
+    },
+    {
+      "name": "Mua sắm",
+      "type": "expense",
+      "icon": "shopping_bag",
+      "color": "#FFA6C9",
+      "sortOrder": 17
+    },
+    {
+      "name": "Sửa chữa",
+      "type": "expense",
+      "icon": "build",
+      "color": "#A9B8C8",
+      "sortOrder": 18
+    },
+    {
+      "name": "Quần áo",
+      "type": "expense",
+      "icon": "checkroom",
+      "color": "#D5A6F0",
+      "sortOrder": 19
+    },
+    {
+      "name": "Xây dựng",
+      "type": "expense",
+      "icon": "construction",
+      "color": "#FFB454",
+      "sortOrder": 20
+    },
+    {
+      "name": "Thể thao",
+      "type": "expense",
+      "icon": "fitness_center",
+      "color": "#6BDC9E",
+      "sortOrder": 21
+    },
+    {
+      "name": "Chi phí điện thoại",
+      "type": "expense",
+      "icon": "smartphone",
+      "color": "#7FC8FF",
+      "sortOrder": 22
+    },
+    {
+      "name": "Văn phòng",
+      "type": "expense",
+      "icon": "business_center",
+      "color": "#B4BFD0",
+      "sortOrder": 23
+    },
+    {
+      "name": "Giao hàng",
+      "type": "expense",
+      "icon": "local_shipping",
+      "color": "#8FD3A8",
+      "sortOrder": 24
+    },
+    {
+      "name": "Đột xuất",
+      "type": "expense",
+      "icon": "bolt",
+      "color": "#FF8E7E",
+      "sortOrder": 25
+    },
+    {
+      "name": "Thực phẩm",
+      "type": "expense",
+      "icon": "restaurant",
+      "color": "#A5E07F",
+      "sortOrder": 26
+    },
+    {
+      "name": "Ô tô",
+      "type": "expense",
+      "icon": "airport_shuttle",
+      "color": "#8FB8FF",
+      "sortOrder": 27
+    },
+    {
+      "name": "Giáo dục",
+      "type": "expense",
+      "icon": "school",
+      "color": "#86AEFF",
+      "sortOrder": 28
+    },
+    {
+      "name": "Dịch vụ online",
+      "type": "expense",
+      "icon": "cloud",
+      "color": "#B79CFF",
+      "sortOrder": 29
+    },
+    {
+      "name": "Giặt giũ",
+      "type": "expense",
+      "icon": "local_laundry_service",
+      "color": "#7FD6E8",
+      "sortOrder": 30
+    },
+    {
+      "name": "Bảo hiểm",
+      "type": "expense",
+      "icon": "security",
+      "color": "#7BD0B0",
+      "sortOrder": 31
+    },
+    {
+      "name": "Chi phí điện nước",
+      "type": "expense",
+      "icon": "water_drop",
+      "color": "#63C8EE",
+      "sortOrder": 32
+    },
+    {
+      "name": "Ngân hàng",
+      "type": "expense",
+      "icon": "account_balance",
+      "color": "#A6C8F5",
+      "sortOrder": 33
+    },
+    {
+      "name": "Xã hội",
+      "type": "expense",
+      "icon": "groups",
+      "color": "#F4B0A0",
+      "sortOrder": 34
+    },
+    {
+      "name": "Dịch vụ cc",
+      "type": "expense",
+      "icon": "support_agent",
+      "color": "#C5CAD6",
+      "sortOrder": 35
+    },
+    {
+      "name": "Hoa quả",
+      "type": "expense",
+      "icon": "eco",
+      "color": "#FF9A8A",
+      "sortOrder": 36
+    },
+    {
+      "name": "In credit",
+      "type": "expense",
+      "icon": "credit_card",
+      "color": "#8FD0E8",
+      "sortOrder": 37
+    },
+    {
+      "name": "Du lịch",
+      "type": "expense",
+      "icon": "flight",
+      "color": "#6CC4F5",
+      "sortOrder": 38
+    },
+    {
+      "name": "Vốn chayxe",
+      "type": "expense",
+      "icon": "savings",
+      "color": "#7ED9A0",
+      "sortOrder": 39
+    },
+    {
+      "name": "Nhà ở",
+      "type": "expense",
+      "icon": "home",
+      "color": "#E0B48F",
+      "sortOrder": 40
+    },
+    {
+      "name": "Thuế",
+      "type": "expense",
+      "icon": "receipt_long",
+      "color": "#CDBDF2",
+      "sortOrder": 41
+    },
+    {
+      "name": "Kỹ thuật số",
+      "type": "expense",
+      "icon": "devices",
+      "color": "#ABA6FF",
+      "sortOrder": 42
+    },
+    {
+      "name": "Lương IT",
+      "type": "income",
+      "icon": "work",
+      "color": "#6BDC9E",
+      "sortOrder": 0
+    },
+    {
+      "name": "Thưởng",
+      "type": "income",
+      "icon": "emoji_events",
+      "color": "#F5C451",
+      "sortOrder": 1
+    },
+    {
+      "name": "Chạy xe",
+      "type": "income",
+      "icon": "two_wheeler",
+      "color": "#6CB6FF",
+      "sortOrder": 2
+    },
+    {
+      "name": "Mẹ cho",
+      "type": "income",
+      "icon": "volunteer_activism",
+      "color": "#F28DB2",
+      "sortOrder": 3
+    },
+    {
+      "name": "Tháng cũ",
+      "type": "income",
+      "icon": "history",
+      "color": "#B8E06B",
+      "sortOrder": 4
+    },
+    {
+      "name": "Hoàn tiền",
+      "type": "income",
+      "icon": "currency_exchange",
+      "color": "#5ED3C4",
+      "sortOrder": 5
+    },
+    {
+      "name": "Phụ cấp",
+      "type": "income",
+      "icon": "payments",
+      "color": "#9AD0FF",
+      "sortOrder": 6
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "tools"
+
+allowBuilds:
+  esbuild: false
+
+# react-native-css-interop/babel.js (NativeWind) dùng plugin này nhưng không khai báo;
+# bundle release Android (createBundleReleaseJsAndAssets) cần nó (kèm devDependency ở apps/client).
+packageExtensions:
+  react-native-css-interop:
+    dependencies:
+      "@babel/plugin-transform-react-jsx": "^7.29.7"

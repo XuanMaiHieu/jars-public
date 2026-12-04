@@ -1,0 +1,20 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "nativewind",
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    // Các file của packages/ui được kiểm kiểu trong chương trình này nhưng không còn phụ thuộc nativewind;
+    // trỏ runtime JSX về bản của app.
+    "paths": {
+      "nativewind/jsx-runtime": ["./node_modules/nativewind/jsx-runtime"],
+      "nativewind/jsx-dev-runtime": [
+        "./node_modules/nativewind/jsx-dev-runtime"
+      ]
+    }
+  },
+  "include": ["app", "src", "*.ts", "nativewind-env.d.ts"],
+  "exclude": ["dist", ".expo", "node_modules"]
+}

@@ -1,0 +1,23 @@
+{
+  "updateDate": "18/09/2026 11:43",
+  "data": [
+    {
+      "masp": "SJC",
+      "tensp": "Vàng miếng SJC 999.9",
+      "giamua": 14400,
+      "giaban": 14600
+    },
+    {
+      "masp": "RING",
+      "tensp": "Nhẫn tròn trơn PNJ 999.9",
+      "giamua": 14300,
+      "giaban": 14500
+    },
+    {
+      "masp": "OTHER",
+      "tensp": "Vàng nữ trang",
+      "giamua": 13000,
+      "giaban": 13500
+    }
+  ]
+}

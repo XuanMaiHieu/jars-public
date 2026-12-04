@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.expo/
+*.db
+*.db-*
+.env*
+*service-account*.json
+.DS_Store
+key/
+*.pem
+.claude/worktrees/
+!.env.example
+/data/
+apps/client/android/
+apps/client/ios/
+.public-blocklist.local

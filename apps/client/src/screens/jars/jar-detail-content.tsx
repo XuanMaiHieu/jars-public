@@ -1,0 +1,77 @@
+import type { Category, JarDetail, JarView } from "@jars/core";
+import { JarBillsSection } from "./jar-bills-section";
+import {
+  JarCategoriesCard,
+  JarChildGoalsSection,
+  JarHistoryChart,
+  JarLedgerSection,
+  JarSummaryCard,
+} from "./jar-detail-parts";
+import { JarGoalCyclesSection } from "./jar-goal-cycles-section";
+import { GoalDetailSummaryCard } from "./jar-goal-detail-summary";
+import type { JarLedgerRow } from "./jars-logic";
+import { useJarDetailNav } from "./use-jar-detail-nav";
+
+/** Thân danh sách thẻ dùng chung cho cả panel desktop và màn chi tiết mobile. */
+type JarDetailContentProps = {
+  d: JarDetail;
+  jarsMap: ReadonlyMap<string, JarView>;
+  byId: ReadonlyMap<string, Category>;
+  expenseCategories: readonly Category[];
+  compactChart?: boolean | undefined;
+  onSelectJar: (id: string) => void;
+  onSelectLedgerRow: (row: JarLedgerRow) => void;
+  onPickCategory: (cat: Category) => void;
+  onCloseGoal: () => void;
+};
+
+export function JarDetailContent({
+  d,
+  jarsMap,
+  byId,
+  expenseCategories,
+  compactChart = false,
+  onSelectJar,
+  onSelectLedgerRow,
+  onPickCategory,
+  onCloseGoal,
+}: JarDetailContentProps) {
+  const nav = useJarDetailNav(d);
+  const hasGoalCycles = d.kind === "goal" && Boolean(d.progress?.cycles);
+
+  return (
+    <>
+      {hasGoalCycles ? (
+        <GoalDetailSummaryCard
+          d={d}
+          onRecordSpend={nav.openSpendForm}
+          onTransfer={nav.openTransfer}
+          onEdit={nav.openEdit}
+          onCloseGoal={onCloseGoal}
+        />
+      ) : (
+        <JarSummaryCard
+          d={d}
+          onTransfer={nav.openTransfer}
+          onAddGoal={nav.openAddGoal}
+          onEdit={nav.openEdit}
+          onCloseGoal={onCloseGoal}
+        />
+      )}
+      <JarBillsSection d={d} expenseCategories={expenseCategories} />
+      <JarGoalCyclesSection
+        d={d}
+        onRecordSpend={nav.openSpendForm}
+        onChangeFeed={nav.openEdit}
+      />
+      <JarHistoryChart d={d} compact={compactChart} />
+      <JarChildGoalsSection goals={d.children} onOpenGoal={onSelectJar} />
+      <JarLedgerSection
+        d={d}
+        allJarsById={jarsMap}
+        onSelectRow={onSelectLedgerRow}
+      />
+      <JarCategoriesCard d={d} byId={byId} onPickCategory={onPickCategory} />
+    </>
+  );
+}

@@ -1,0 +1,33 @@
+{
+  "name": "jars",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter @jars/client dev:web",
+    "dev:android": "pnpm --filter @jars/client dev:android",
+    "build:web": "pnpm --filter @jars/client build:web",
+    "check:web-secrets": "pnpm --filter @jars/tools check:web-secrets",
+    "export:public": "pnpm --filter @jars/tools export:public",
+    "dev:server": "pnpm --filter @jars/server dev",
+    "start:server": "pnpm --filter @jars/server start",
+    "build:apk:debug": "export JAVA_HOME=\"${JAVA_HOME:-/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home}\" ANDROID_HOME=\"${ANDROID_HOME:-$HOME/Library/Android/sdk}\" && export JARS_EMBED_SYNC=1 && cd apps/client && CI=1 npx expo prebuild -p android --no-install && echo \"sdk.dir=$ANDROID_HOME\" > android/local.properties && cd android && ./gradlew assembleDebug -PreactNativeArchitectures=armeabi-v7a,arm64-v8a && ls -lh app/build/outputs/apk/debug/app-debug.apk",
+    "build:apk:release": "bash deploy/build-apk-release.sh",
+    "typecheck": "tsc --noEmit && pnpm -r typecheck",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "deps": "depcruise packages apps tools --config .dependency-cruiser.cjs",
+    "test": "vitest run",
+    "verify": "pnpm typecheck && pnpm lint && pnpm deps && pnpm test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.7",
+    "@types/node": "^26.6.6",
+    "dependency-cruiser": "^18.7.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.0"
+  }
+}

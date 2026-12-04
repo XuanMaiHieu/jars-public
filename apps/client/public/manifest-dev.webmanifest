@@ -1,0 +1,30 @@
+{
+  "name": "Jars DEV",
+  "short_name": "Jars DEV",
+  "lang": "vi",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#0D1015",
+  "theme_color": "#0D1015",
+  "icons": [
+    { "src": "/favicon-dev.svg", "sizes": "any", "type": "image/svg+xml" },
+    {
+      "src": "/icon-192-dev.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512-dev.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512-dev.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

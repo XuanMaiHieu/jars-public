@@ -1,0 +1,9 @@
+# Tài liệu vận hành & ngữ cảnh cá nhân nội bộ — loại khi xuất sang repo public
+docs/deploy.md
+docs/dev-workflow.md
+docs/android-build.md
+docs/epics/
+docs/prd/
+docs/design/
+spikes/
+CLAUDE.md

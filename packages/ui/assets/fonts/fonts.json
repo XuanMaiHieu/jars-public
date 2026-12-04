@@ -1,0 +1,28 @@
+{
+  "default": "nunito",
+  "weights": [400, 600, 700],
+  "note": "Mỗi thư mục: 400.ttf, 600.ttf, 700.ttf, LICENSE.txt (SIL OFL 1.1, nguồn @expo-google-fonts). Đã kiểm đủ 134 ký tự tiếng Việt + ₫ + chữ số (2026-11-15).",
+  "fonts": [
+    { "id": "nunito",            "name": "Nunito",            "style": "rounded",   "tabularNums": false },
+    { "id": "be-vietnam-pro",    "name": "Be Vietnam Pro",    "style": "sans",      "tabularNums": false },
+    { "id": "inter",             "name": "Inter",             "style": "sans",      "tabularNums": true  },
+    { "id": "roboto",            "name": "Roboto",            "style": "sans",      "tabularNums": true  },
+    { "id": "open-sans",         "name": "Open Sans",         "style": "sans",      "tabularNums": true  },
+    { "id": "montserrat",        "name": "Montserrat",        "style": "geometric", "tabularNums": true  },
+    { "id": "lexend",            "name": "Lexend",            "style": "sans",      "tabularNums": false },
+    { "id": "quicksand",         "name": "Quicksand",         "style": "rounded",   "tabularNums": false },
+    { "id": "mulish",            "name": "Mulish",            "style": "sans",      "tabularNums": false },
+    { "id": "plus-jakarta-sans", "name": "Plus Jakarta Sans", "style": "geometric", "tabularNums": true  },
+    { "id": "work-sans",         "name": "Work Sans",         "style": "sans",      "tabularNums": true  },
+    { "id": "manrope",           "name": "Manrope",           "style": "geometric", "tabularNums": true  },
+    { "id": "josefin-sans",      "name": "Josefin Sans",      "style": "geometric", "tabularNums": false },
+    { "id": "comfortaa",         "name": "Comfortaa",         "style": "rounded",   "tabularNums": false },
+    { "id": "baloo-2",           "name": "Baloo 2",           "style": "rounded",   "tabularNums": true  },
+    { "id": "maven-pro",         "name": "Maven Pro",         "style": "sans",      "tabularNums": false },
+    { "id": "exo-2",             "name": "Exo 2",             "style": "display",   "tabularNums": true  },
+    { "id": "ibm-plex-sans",     "name": "IBM Plex Sans",     "style": "sans",      "tabularNums": false },
+    { "id": "space-grotesk",     "name": "Space Grotesk",     "style": "display",   "tabularNums": true  },
+    { "id": "merriweather",      "name": "Merriweather",      "style": "serif",     "tabularNums": true  },
+    { "id": "jetbrains-mono",    "name": "JetBrains Mono",    "style": "mono",      "tabularNums": true  }
+  ]
+}

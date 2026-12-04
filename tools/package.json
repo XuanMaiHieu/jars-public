@@ -1,0 +1,31 @@
+{
+  "name": "@jars/tools",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "sheets:ping": "tsx src/sheets-ping.ts",
+    "check:web-secrets": "tsx src/check-web-secrets.ts",
+    "export:public": "tsx src/public-export.ts",
+    "import:xlsx": "tsx src/import/cli.ts"
+  },
+  "dependencies": {
+    "@jars/core": "workspace:*",
+    "@jars/db": "workspace:*",
+    "better-sqlite3": "^13.1.1",
+    "drizzle-orm": "^0.45.4",
+    "read-excel-file": "^9.3.17",
+    "uuid": "^14.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.6",
+    "tsx": "4.23.15",
+    "write-excel-file": "^4.1.1"
+  }
+}
