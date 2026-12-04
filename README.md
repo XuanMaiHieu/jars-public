@@ -12,6 +12,24 @@
 - **Đồng bộ 2 chiều qua Google Sheet:** mỗi bên (server & Android) giữ bản SQLite độc lập, đối chiếu toàn bộ bảng theo `updated_at` (Last-Write-Wins), xoá mềm (`deleted_at`) và dùng UUIDv5 tất định chống trùng lặp khi ghi offline.
 - **Giao diện & Tuỳ chọn:** Dark/Light mode dùng chung design token (`@jars/ui`), hỗ trợ 21 font tiếng Việt, kèm bot Discord tuỳ chọn để nhập nhanh và báo cáo hằng ngày.
 
+## Giao diện (dữ liệu minh hoạ)
+
+### Desktop
+
+| Tháng & Thêm giao dịch | Hệ thống Hũ & Khoản cố định |
+|---|---|
+| ![Màn Tháng Desktop](docs/screenshots/desktop-month.png) | ![Màn Hũ Desktop](docs/screenshots/desktop-jars.png) |
+
+| Đầu tư Vàng · Bạc & Tổng tài sản | Thống kê Thu / Chi |
+|---|---|
+| ![Màn Đầu tư Desktop](docs/screenshots/desktop-investments.png) | ![Màn Thống kê Desktop](docs/screenshots/desktop-stats.png) |
+
+### Mobile
+
+| Tháng | Hũ |
+|---|---|
+| <img src="docs/screenshots/mobile-month.png" width="280" alt="Màn Tháng Mobile" /> | <img src="docs/screenshots/mobile-jars.png" width="280" alt="Màn Hũ Mobile" /> |
+
 ## Công nghệ & Cấu trúc monorepo
 
 ```text
