@@ -17,7 +17,7 @@ import {
 import { toVnIso } from "../../time";
 import { parseOrThrow, type ServiceContext } from "../context";
 import { assertLiveSpendJar, liveBillRow } from "./bills";
-import { liveCategoryJarMap, openJarsOrdered } from "./shared";
+import { liveCategoryJarMap, liveJarsOrdered, openJarsOrdered } from "./shared";
 
 export { suggestBillForTransaction } from "./bill-suggestion";
 
@@ -37,13 +37,14 @@ export function billCandidates(
   const range = clampCandidateDateRange(parsedMonth, jar.startDate, todayVn);
   if (!range) return [];
 
+  const liveJarIds = new Set(liveJarsOrdered(db).map((j) => j.id));
   const openJarIds = new Set(openJarsOrdered(db).map((j) => j.id));
   const catToJar = liveCategoryJarMap(db, openJarIds);
   const rows = loadCandidateExpenseRows(db, range.fromDate, range.toDate);
   const { rowById, billTxs } = filterJarBillTransactions(
     rows,
     bill.jarId,
-    openJarIds,
+    liveJarIds,
     catToJar,
   );
   if (billTxs.length === 0) return [];

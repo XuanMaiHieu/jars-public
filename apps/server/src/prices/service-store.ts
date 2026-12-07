@@ -1,11 +1,28 @@
 import type { LocalDataService } from "@jars/core";
+import { isPairHeld } from "./price-retention";
+import { pairKey } from "./price-sources";
 import type { PriceStore, Product, Provider, Quote } from "./types";
+
+type DatedQuote = Readonly<{ date: string; quote: Quote }>;
+
+function isNewerDatedQuote(
+  candidate: DatedQuote,
+  current: DatedQuote,
+): boolean {
+  return (
+    candidate.date > current.date ||
+    (candidate.date === current.date &&
+      candidate.quote.fetchedAt >= current.quote.fetchedAt)
+  );
+}
 
 export function createPriceStore(options: {
   service: LocalDataService;
   onWrite?: () => void;
 }): PriceStore {
   const { service, onWrite } = options;
+  const memoryLatest = new Map<string, DatedQuote>();
+
   return {
     async latest(provider: Provider, product: Product) {
       const rows = await service.listAssetPrices({ provider, product });
@@ -19,18 +36,39 @@ export function createPriceStore(options: {
             : latest,
         undefined,
       );
-      return row
+      const dbEntry: DatedQuote | undefined = row
         ? {
-            asset: row.product.startsWith("silver_") ? "silver" : "gold",
-            provider: row.provider,
-            product: row.product,
-            buy: row.buy,
-            sell: row.sell,
-            fetchedAt: row.fetchedAt,
+            date: row.date,
+            quote: {
+              asset: row.product.startsWith("silver_") ? "silver" : "gold",
+              provider: row.provider,
+              product: row.product,
+              buy: row.buy,
+              sell: row.sell,
+              fetchedAt: row.fetchedAt,
+            },
           }
         : undefined;
+      const memEntry = memoryLatest.get(pairKey({ provider, product }));
+      if (dbEntry && memEntry) {
+        return isNewerDatedQuote(memEntry, dbEntry)
+          ? memEntry.quote
+          : dbEntry.quote;
+      }
+      return (memEntry ?? dbEntry)?.quote;
     },
     async saveDaily(quote: Quote, date: string) {
+      // Luôn giữ bản ngày mới nhất trong RAM để validateQuote & fallback stale hoạt động cho mọi mã.
+      const key = pairKey(quote);
+      const next: DatedQuote = { date, quote };
+      const prev = memoryLatest.get(key);
+      if (!prev || isNewerDatedQuote(next, prev)) {
+        memoryLatest.set(key, next);
+      }
+
+      const positions = await service.listInvestments();
+      if (!isPairHeld(positions, quote)) return;
+
       await service.upsertAssetPrice({
         provider: quote.provider,
         product: quote.product,

@@ -11,6 +11,7 @@ import {
 } from "@jars/ui/components";
 import { Modal, useWindowDimensions, View } from "react-native";
 import { mixHex, resolveJarVisual, tint, vnd } from "../jars/jar-shared";
+import { ClosedJarImpactPill } from "./closed-jar-impact-pill";
 import type { JarImpactModel } from "./jar-impact-logic";
 import { jarImpactBorderColor } from "./jar-impact-style-logic";
 import { JarOverrideStatus } from "./jar-override-status";
@@ -37,6 +38,10 @@ export function JarImpactChip({
     },
     palette.acc,
   );
+
+  if (chip.isClosed) {
+    return <ClosedJarImpactPill chip={chip} onPress={onPress} />;
+  }
 
   return (
     <View style={{ alignItems: "center", gap: 4, maxWidth: "100%" }}>

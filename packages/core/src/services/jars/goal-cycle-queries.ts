@@ -116,7 +116,7 @@ export function extractGoalSpendsFromAgg(
   goals: readonly JarRow[],
   spendRows: readonly DailySpendRow[],
   catToJar: ReadonlyMap<string, string>,
-  openJarById: ReadonlyMap<string, JarRow>,
+  liveJarIds: ReadonlySet<string>,
   untilVn: string,
 ): Map<string, GoalCycleSpend[]> {
   const spendsByJar = new Map<string, GoalCycleSpend[]>();
@@ -126,7 +126,7 @@ export function extractGoalSpendsFromAgg(
     goals,
     spendRows,
     catToJar,
-    openJarById,
+    liveJarIds,
     untilVn.slice(0, 10),
   );
   const { multiDays, multiGoalDayKeys } = findMultiSpendDays(dayCountByGoalDay);
@@ -174,7 +174,7 @@ function collectGoalDaySpends(
   goals: readonly JarRow[],
   spendRows: readonly DailySpendRow[],
   catToJar: ReadonlyMap<string, string>,
-  openJarById: ReadonlyMap<string, JarRow>,
+  liveJarIds: ReadonlySet<string>,
   todayVn: string,
 ) {
   const goalById = new Map(goals.map((g) => [g.id, g]));
@@ -183,7 +183,7 @@ function collectGoalDaySpends(
   for (const row of spendRows) {
     if (row.totalUpToNow <= 0 || row.day > todayVn) continue;
     const validOverride =
-      row.overrideJarId !== null && openJarById.has(row.overrideJarId)
+      row.overrideJarId !== null && liveJarIds.has(row.overrideJarId)
         ? row.overrideJarId
         : null;
     const effectiveJarId =

@@ -840,14 +840,14 @@ describe("Mục tiêu, chia thu nhập, xoá/khôi phục thu, đóng/xoá hũ",
     svc.jars.setTransactionJar(t1.id, tam.id);
     svc.jars.setTransactionJar(t2.id, goal.id);
 
-    // Xoá hũ `tam` và đóng hũ `goal` → cả t1 và t2 rơi về `Hưởng thụ` (400k)
+    // Xoá hũ `tam` → t1 rơi về `Hưởng thụ` (150k); đóng hũ `goal` (ADR 26) → t2 (250k) ở lại hũ đóng
     svc.jars.softDelete(tam.id);
     svc.jars.update(goal.id, { status: "closed" });
 
     const ov = svc.jars.list({ month: "2026-11" });
     const htView = ov.jars.find((j) => j.id === ht.id);
-    expect(htView?.monthSpent).toBe(400_000);
-    // Hưởng thụ nhận bù +150k từ hũ `tam` bị xoá (balanceTo=null) và gánh 400k chi (t1+t2) -> -250k
+    expect(htView?.monthSpent).toBe(150_000);
+    // Hưởng thụ nhận bù +150k từ hũ `tam` bị xoá (balanceTo=null) và gánh 150k chi (t1) -> 0; riêng goal đã đóng giữ t2 (250k) nên số dư goal là -250k và đóng bù -250k từ Hưởng thụ -> -250k
     expect(htView?.balance).toBe(-250_000);
     expect(ov.uncategorizedSpend.amount).toBe(0);
   });

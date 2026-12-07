@@ -66,14 +66,14 @@ export function openJarsOrdered(r: Reader): JarRow[] {
 }
 
 /**
- * Điều kiện LEFT JOIN `jar_overrides`: chỉ tính override còn sống trỏ tới hũ
- * đang mở; override trỏ tới hũ đã xoá/đóng trở thành NULL để rơi về hũ danh mục.
+ * Điều kiện LEFT JOIN `jar_overrides`: tính override còn sống trỏ tới hũ chưa xoá mềm
+ * (kể cả hũ mục tiêu đã đóng); override trỏ tới hũ đã xoá mới rơi về hũ danh mục.
  */
-export function activeOverrideJoinCond(openJarIds: readonly string[]) {
+export function activeOverrideJoinCond(liveJarIds: readonly string[]) {
   return and(
     eq(jarOverrides.transactionId, transactions.id),
     isNull(jarOverrides.deletedAt),
-    openJarIds.length > 0 ? inArray(jarOverrides.jarId, openJarIds) : sql`0`,
+    liveJarIds.length > 0 ? inArray(jarOverrides.jarId, liveJarIds) : sql`0`,
   );
 }
 
@@ -151,12 +151,7 @@ export function singleJarLedgerAndSpend(
     .get();
   const entriesNet = Number(entryRow?.net ?? 0);
 
-  if (jar.status === "closed") {
-    // Hũ đã đóng không nhận chi: override trỏ tới hũ đóng rơi về hũ danh mục.
-    return { balance: entriesNet, spent: 0 };
-  }
-
-  const openJarIds = openJarsOrdered(r).map((j) => j.id);
+  const liveJarIds = liveJarsOrdered(r).map((j) => j.id);
   const catIds = r
     .select({ categoryId: jarCategories.categoryId })
     .from(jarCategories)
@@ -176,7 +171,7 @@ export function singleJarLedgerAndSpend(
     .select({ total: sum(transactions.amount) })
     .from(transactions)
     .innerJoin(categories, eq(categories.id, transactions.categoryId))
-    .leftJoin(jarOverrides, activeOverrideJoinCond(openJarIds))
+    .leftJoin(jarOverrides, activeOverrideJoinCond(liveJarIds))
     .where(
       and(
         isNull(transactions.deletedAt),

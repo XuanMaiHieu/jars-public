@@ -1,11 +1,4 @@
-import {
-  type Category,
-  type JarDetail,
-  type JarView,
-  monthOf,
-  nowIso,
-  type TransactionListItem,
-} from "@jars/core";
+import type { Category, JarDetail, TransactionListItem } from "@jars/core";
 import { breakpoints, spacing } from "@jars/ui";
 import {
   CategoryIcon,
@@ -29,11 +22,11 @@ import {
   useCategories,
   useIncomeRules,
   useJar,
-  useJars,
   useSetTransactionJar,
 } from "../../data/queries";
 import { screenState } from "../../ui/screen-state";
 import { JarOverrideSheet } from "../jar-impact/jar-impact-chip";
+import { jarDetailSubtitle } from "./closed-goals-section-logic";
 import { IncomeSplitSheet } from "./income-split-sheet";
 import { JarAssignSheet } from "./jar-assign-sheet";
 import { JarDetailContent } from "./jar-detail-content";
@@ -42,23 +35,11 @@ import { JarDetailSkeleton, useCloseGoalAction } from "./jar-detail-parts";
 import type { LedgerDetailAction } from "./jar-ledger-detail-logic";
 import { JarLedgerDetailSheet } from "./jar-ledger-detail-sheet";
 import { IconButton } from "./jar-parts";
-import { resolveJarVisual, toDmy } from "./jar-shared";
+import { resolveJarVisual } from "./jar-shared";
 import type { JarLedgerRow } from "./jars-logic";
 import type { PendingIncomeSplitRequest } from "./pending-split-store";
 import { useJarAssignments } from "./use-jar-assignments";
-
-function useJarMap() {
-  const jarsQuery = useJars();
-  const map = useMemo(() => {
-    const out = new Map<string, JarView>();
-    for (const j of jarsQuery.data?.jars ?? []) {
-      out.set(j.id, j);
-      for (const c of j.children) out.set(c.id, c);
-    }
-    return out;
-  }, [jarsQuery.data?.jars]);
-  return { map, month: jarsQuery.data?.month ?? monthOf(nowIso()) };
-}
+import { useJarMap } from "./use-jar-map";
 
 function useCategoryMap() {
   const { data } = useCategories();
@@ -251,7 +232,7 @@ export function JarDetailPanel({
 }) {
   const { palette } = useJarsUi();
   const q = useJar(id);
-  const { map: jarsMap, month } = useJarMap();
+  const { map: jarsMap, closedGoals, month } = useJarMap();
   const byId = useCategoryMap();
   const expenseCategories = useMemo(
     () => [...byId.values()].filter((c) => c.type === "expense"),
@@ -312,12 +293,7 @@ export function JarDetailPanel({
   }
 
   const visual = resolveJarVisual(d, palette.acc);
-  const meta =
-    d.kind === "saving"
-      ? "Tích luỹ · nhận mọi phần còn lại"
-      : d.kind === "goal"
-        ? `Mục tiêu · bắt đầu ${toDmy(d.startDate)}`
-        : `${d.categoryIds.length} danh mục · bắt đầu ${toDmy(d.startDate)}`;
+  const meta = jarDetailSubtitle(d);
 
   return (
     <>
@@ -350,6 +326,7 @@ export function JarDetailPanel({
           <JarDetailContent
             d={d}
             jarsMap={jarsMap}
+            closedGoals={closedGoals}
             byId={byId}
             expenseCategories={expenseCategories}
             compactChart
@@ -357,6 +334,7 @@ export function JarDetailPanel({
             onSelectLedgerRow={ledgerOverlays.openRow}
             onPickCategory={setAssignCat}
             onCloseGoal={closeGoal.open}
+            onDeleted={onGone}
           />
         </>,
       )}
@@ -383,7 +361,7 @@ export function JarDetailScreen() {
   const wide = Platform.OS === "web" && width >= breakpoints.desktop;
 
   const q = useJar(id);
-  const { map: jarsMap, month } = useJarMap();
+  const { map: jarsMap, closedGoals, month } = useJarMap();
   const byId = useCategoryMap();
   const expenseCategories = useMemo(
     () => [...byId.values()].filter((c) => c.type === "expense"),
@@ -444,11 +422,7 @@ export function JarDetailScreen() {
                 {d.name}
               </UiText>
               <UiText size={12} weight={600} color="tx3" numberOfLines={1}>
-                {d.kind === "saving"
-                  ? `Tích luỹ · bắt đầu ${toDmy(d.startDate)}`
-                  : d.kind === "goal"
-                    ? `Mục tiêu · bắt đầu ${toDmy(d.startDate)}`
-                    : `${d.categoryIds.length} danh mục · bắt đầu ${toDmy(d.startDate)}`}
+                {jarDetailSubtitle(d)}
               </UiText>
             </View>
           </>
@@ -488,12 +462,14 @@ export function JarDetailScreen() {
           <JarDetailContent
             d={d}
             jarsMap={jarsMap}
+            closedGoals={closedGoals}
             byId={byId}
             expenseCategories={expenseCategories}
             onSelectJar={(gid) => router.push(`/hu/${gid}`)}
             onSelectLedgerRow={ledgerOverlays.openRow}
             onPickCategory={setAssignCat}
             onCloseGoal={closeGoal.open}
+            onDeleted={close}
           />
         ) : (
           <JarDetailSkeleton showChart />

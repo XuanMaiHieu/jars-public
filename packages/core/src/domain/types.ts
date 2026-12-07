@@ -554,6 +554,10 @@ export interface JarView extends Jar {
   monthIn: number;
   /** Expenses counted in the jar inside the month. */
   monthSpent: number;
+  /** Tổng chi thực tế đã tính vào hũ từ `startDate` đến hiện tại. */
+  totalSpent?: number;
+  /** Tổng tiền đã nạp / nhận vào hũ từ `startDate` đến hiện tại. */
+  totalIn?: number;
   /** monthSpent + Σ |entries < 0| inside the month (chi + chuyển ra/trả về). */
   monthOut: number;
   /**
@@ -592,6 +596,8 @@ export interface JarsOverview {
   unallocated: number | null;
   /** Top-level jars by sort_order; goals are nested in `children`. Closed jars left out. */
   jars: JarView[];
+  /** Closed goals, most recently updated first (ADR 26). */
+  closedGoals?: JarView[];
   uncategorizedSpend: UncategorizedSpend;
   /** Count of `listUnallocatedIncome()`. */
   pendingIncome: number;

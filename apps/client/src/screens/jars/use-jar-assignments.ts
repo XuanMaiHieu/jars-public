@@ -18,8 +18,10 @@ export interface JarAssignmentsData {
   openJars: JarView[];
   /** Các hũ chi tiêu (`kind === "spend"`). */
   spendJars: JarView[];
-  /** Các hũ nhận được giao dịch chi (`spend` + `goal`). */
+  /** Các hũ mở nhận được giao dịch chi (`spend` + `goal`). */
   selectableExpenseJars: JarView[];
+  /** Các hũ mở + mục tiêu đã đóng để hiển thị chip tác động khi sửa giao dịch cũ. */
+  impactJars: JarView[];
   /** `categoryId -> jarId` của các danh mục chi đã gán hũ. */
   categoryJarMap: ReadonlyMap<string, string>;
   /** `transactionId -> jarId` của các giao dịch chi đang override hũ. */
@@ -40,10 +42,14 @@ export function useJarAssignments(
   const topJars = jarsQuery.data?.jars ?? [];
 
   const openJars = useMemo(() => flattenOpenJars(topJars), [topJars]);
+  const closedGoals = jarsQuery.data?.closedGoals ?? [];
 
   const detailTargets = useMemo(
-    () => jarDetailTargets(openJars, includeGoalOverrides),
-    [includeGoalOverrides, openJars],
+    () =>
+      includeGoalOverrides
+        ? [...jarDetailTargets(openJars, true), ...closedGoals]
+        : jarDetailTargets(openJars, false),
+    [closedGoals, includeGoalOverrides, openJars],
   );
 
   const detailQueries = useQueries({
@@ -67,6 +73,10 @@ export function useJarAssignments(
     () => openJars.filter((j) => j.kind === "spend" || j.kind === "goal"),
     [openJars],
   );
+  const impactJars = useMemo(
+    () => [...selectableExpenseJars, ...closedGoals],
+    [closedGoals, selectableExpenseJars],
+  );
 
   return {
     overview: jarsQuery.data,
@@ -74,6 +84,7 @@ export function useJarAssignments(
     openJars,
     spendJars,
     selectableExpenseJars,
+    impactJars,
     categoryJarMap,
     txOverrideMap,
   };

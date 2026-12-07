@@ -12,12 +12,15 @@ export interface GoalCardModel {
   id: string;
   parentId: string | null;
   parentName: string;
+  parentIcon: string | null;
+  parentColor: string | null;
   name: string;
   icon: string | null;
   color: string | null;
   balanceText: string;
   targetText: string;
   rawBalance: number;
+  totalSpent: number;
   pct: number;
   statusLine: string;
   tone: GoalCardTone;
@@ -69,6 +72,7 @@ export function buildGoalCardModel(
   goal: JarView,
   today = toVnIso(nowIso()).slice(0, 10),
   parentName = "hũ mẹ",
+  parentVisual?: { icon: string | null; color: string | null },
 ): GoalCardModel {
   const target = goal.target ?? 0;
   const progress = goal.progress;
@@ -84,6 +88,7 @@ export function buildGoalCardModel(
       isRecurring,
       today,
       parentName,
+      parentVisual,
     });
   }
   const { statusLine, late, reached } = legacyGoalStatus({
@@ -101,12 +106,15 @@ export function buildGoalCardModel(
     id: goal.id,
     parentId: goal.parentId,
     parentName,
+    parentIcon: parentVisual?.icon ?? null,
+    parentColor: parentVisual?.color ?? null,
     name: goal.name,
     icon: goal.icon,
     color: goal.color,
     balanceText: shortVnd(goal.balance),
     targetText: shortVnd(target),
     rawBalance: goal.balance,
+    totalSpent: goal.totalSpent ?? goal.monthSpent,
     pct,
     statusLine,
     tone: late ? "warn" : reached ? "ok" : "normal",
@@ -130,8 +138,18 @@ function buildCycleGoalCardModel(params: {
   isRecurring: boolean;
   today: string;
   parentName: string;
+  parentVisual?: { icon: string | null; color: string | null } | undefined;
 }): GoalCardModel {
-  const { goal, cycles, target, pct, isRecurring, today, parentName } = params;
+  const {
+    goal,
+    cycles,
+    target,
+    pct,
+    isRecurring,
+    today,
+    parentName,
+    parentVisual,
+  } = params;
   const display = goalCycleCardDisplay({
     cycles,
     target,
@@ -146,12 +164,15 @@ function buildCycleGoalCardModel(params: {
     id: goal.id,
     parentId: goal.parentId,
     parentName,
+    parentIcon: parentVisual?.icon ?? null,
+    parentColor: parentVisual?.color ?? null,
     name: goal.name,
     icon: goal.icon,
     color: goal.color,
     balanceText: shortVnd(goal.balance),
     targetText: shortVnd(target),
     rawBalance: goal.balance,
+    totalSpent: goal.totalSpent ?? goal.monthSpent,
     pct,
     statusLine: display.statusLine,
     tone: style.tone,

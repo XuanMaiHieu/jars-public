@@ -4,7 +4,12 @@ import type { JarsTx } from "../../db";
 import { JarsError } from "../../domain/errors";
 import type { BillTransaction } from "../../jars/bills";
 import { addMonths, toVnIso } from "../../time";
-import { liveCategoryJarMap, openJarsOrdered, type Reader } from "./shared";
+import {
+  liveCategoryJarMap,
+  liveJarsOrdered,
+  openJarsOrdered,
+  type Reader,
+} from "./shared";
 
 /** Đọc giao dịch theo `id IN (...)` kèm hũ hiệu lực cho hàm thuần `bills`. */
 export function loadBillTxs(
@@ -107,6 +112,7 @@ function resolveEffectiveJar(
   txId: string,
   categoryId: string,
 ): string | null {
+  const liveJarIds = new Set(liveJarsOrdered(r).map((j) => j.id));
   const openJarIds = new Set(openJarsOrdered(r).map((j) => j.id));
   const ovr = r
     .select({ jarId: jarOverrides.jarId })
@@ -115,6 +121,6 @@ function resolveEffectiveJar(
       and(eq(jarOverrides.transactionId, txId), isNull(jarOverrides.deletedAt)),
     )
     .get();
-  if (ovr && openJarIds.has(ovr.jarId)) return ovr.jarId;
+  if (ovr && liveJarIds.has(ovr.jarId)) return ovr.jarId;
   return liveCategoryJarMap(r, openJarIds).get(categoryId) ?? null;
 }

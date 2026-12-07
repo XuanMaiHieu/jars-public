@@ -10,6 +10,7 @@ import {
 } from "@jars/ui/components";
 import { Platform, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { GoalDeadlinePicker } from "./goal-deadline-picker";
 import { JarGoalFixedSection } from "./jar-goal-fixed-section";
 import {
   displayVndInput,
@@ -187,11 +188,10 @@ export function JarGoalFormScreen({
               );
             })}
           </View>
-          <Input
-            label="Hoặc nhập ngày hạn (dd/mm/yyyy)"
-            value={form.deadlineDmy}
-            onChangeText={form.setDeadlineDmy}
-            placeholder="dd/mm/yyyy"
+          <GoalDeadlinePicker
+            valueDmy={form.deadlineDmy}
+            today={form.today}
+            onChangeDmy={form.setDeadlineDmy}
           />
         </View>
         <JarGoalRepeatForm form={form} />

@@ -32,6 +32,7 @@ export interface JarImpactModel {
   after: number;
   isNegativeAfter: boolean;
   isOverride: boolean;
+  isClosed?: boolean;
   hasAfter: boolean;
   chipNowText: string;
   afterText: string;
@@ -130,12 +131,13 @@ export function computeJarImpact(
   const deducts = txDay >= jar.startDate ? params.amount : 0;
   const after = before - deducts;
   const isNegativeAfter = after < 0;
+  const isClosed = jar.status === "closed";
   const hasAfter = params.amount > 0;
   const isOverride = overrideJarId !== null && overrideJarId !== defaultJarId;
 
   const chipNowText = `còn ${vnd(before)}`;
   const afterText = `còn ${vnd(after)}`;
-  const goalChipText = resolveGoalChipText(jar);
+  const goalChipText = isClosed ? null : resolveGoalChipText(jar);
 
   return {
     jarId: jar.id,
@@ -147,12 +149,15 @@ export function computeJarImpact(
     after,
     isNegativeAfter,
     isOverride,
+    isClosed,
     hasAfter,
     chipNowText,
     afterText,
     goalChipText,
-    showNegNote: isNegativeAfter && hasAfter,
-    ariaLabel: `${goalChipText ?? `Hũ ${jar.name}`} ${chipNowText} đồng${hasAfter ? `, sau giao dịch này ${afterText}` : ""}. Bấm để tính vào hũ khác`,
+    showNegNote: !isClosed && isNegativeAfter && hasAfter,
+    ariaLabel: isClosed
+      ? `Mục tiêu ${jar.name} (đã đóng). Bấm để chuyển sang hũ khác`
+      : `${goalChipText ?? `Hũ ${jar.name}`} ${chipNowText} đồng${hasAfter ? `, sau giao dịch này ${afterText}` : ""}. Bấm để tính vào hũ khác`,
   };
 }
 

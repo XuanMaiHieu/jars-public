@@ -199,7 +199,7 @@ describe("price service", () => {
         ),
     });
     await Promise.all([first, second]);
-    expect(saved).toEqual(["2026-11-20:ring", "2026-11-20:sjc"]);
+    expect(saved).toEqual(["2026-11-20:ring"]);
     await service.ensureBackfill();
     expect(fetchCalls).toBe(1);
   });
@@ -229,6 +229,45 @@ describe("price service", () => {
     await service.ensureBackfill();
     expect(urls.length).toBeGreaterThan(afterFirst);
     expect(urls.some((u) => u.endsWith("date=2026-11-25"))).toBe(true);
+  });
+
+  it("chỉ backfill các product vàng Phú Quý đang giữ và tự bù khi mua thêm product mới trong ngày", async () => {
+    const saved: string[] = [];
+    const store: PriceStore = {
+      latest: async () => undefined,
+      has: async () => false,
+      saveDaily: async (quote: Quote, date: string) => {
+        saved.push(`${date}:${quote.product}`);
+      },
+    };
+    const held = [position("phuquy", "2026-11-20T10:00:00+07:00")];
+    const fetch: FetchLike = async () => ({
+      ok: true,
+      status: 200,
+      text: async () => fixture("phuquy-xemlai-2026-11-20.txt"),
+    });
+    const service = createPriceService({
+      service: { listInvestments: async () => held },
+      store,
+      fetch,
+      now: () => new Date("2026-11-21T02:00:00Z"),
+      sleep: async () => {},
+    });
+
+    await service.ensureBackfill();
+    expect(saved).toEqual(["2026-11-20:ring"]);
+
+    held.push({
+      ...position("phuquy", "2026-11-20T10:00:00+07:00"),
+      id: "phuquy-sjc-id",
+      product: "sjc",
+    });
+    await service.ensureBackfill();
+    expect(saved).toEqual([
+      "2026-11-20:ring",
+      "2026-11-20:ring",
+      "2026-11-20:sjc",
+    ]);
   });
 });
 

@@ -3,7 +3,7 @@ import { parsePhuQuy } from "./phuquy";
 import type { FetchLike, PriceStore, Product, Quote } from "./types";
 import { validateQuote } from "./validate";
 
-const products: Product[] = ["ring", "sjc"];
+const DEFAULT_PRODUCTS: readonly Product[] = ["ring", "sjc"];
 function addDays(key: string, count: number): string {
   const [year, month, day] = key.split("-").map(Number);
   if (year === undefined || month === undefined || day === undefined)
@@ -18,16 +18,19 @@ export async function backfillPhuQuy(options: {
   store: PriceStore;
   from: string;
   to: string;
+  products?: readonly Product[];
   sleep: (ms: number) => Promise<void>;
 }): Promise<{ fetched: number; errors: number }> {
   const { fetch, store, from, to, sleep } = options;
+  const targetProducts = options.products ?? DEFAULT_PRODUCTS;
+  if (targetProducts.length === 0) return { fetched: 0, errors: 0 };
   let fetched = 0;
   let errors = 0;
   let previousRequest = Number.NEGATIVE_INFINITY;
   const today = new Date().toISOString().slice(0, 10);
   for (let date = from; date <= to && date <= today; date = addDays(date, 1)) {
     const missing: Product[] = [];
-    for (const product of products)
+    for (const product of targetProducts)
       if (!(await store.has("phuquy", product, date))) missing.push(product);
     if (!missing.length) continue;
     const delay = 1000 - (Date.now() - previousRequest);

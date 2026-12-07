@@ -1,6 +1,7 @@
 import type { Category } from "@jars/core";
 import { Input } from "@jars/ui/components";
 import type { Dispatch, SetStateAction } from "react";
+import { BillMonthPicker } from "./bill-month-picker";
 import { JarBillAmountFields } from "./jar-bill-amount-fields";
 import { JarBillCategoryField } from "./jar-bill-category-field";
 import { BILL_FORM_COPY, type BillFormState } from "./jar-bill-form-logic";
@@ -10,6 +11,7 @@ import { JarBillFormMessages } from "./jar-bill-form-messages";
 type JarBillFormFieldsProps = {
   form: BillFormState;
   setForm: Dispatch<SetStateAction<BillFormState>>;
+  minEndMonth: string;
   dueDayHint: string;
   expenseCategories: readonly Category[];
   amountWarning: string | null;
@@ -19,6 +21,7 @@ type JarBillFormFieldsProps = {
 export function JarBillFormFields({
   form,
   setForm,
+  minEndMonth,
   dueDayHint,
   expenseCategories,
   amountWarning,
@@ -43,11 +46,10 @@ export function JarBillFormFields({
         expenseCategories={expenseCategories}
         onChange={(categoryId) => setForm((s) => ({ ...s, categoryId }))}
       />
-      <Input
-        label={BILL_FORM_COPY.endMonthLabel}
-        placeholder={BILL_FORM_COPY.endMonthPlaceholder}
+      <BillMonthPicker
         value={form.endMonth}
-        onChangeText={(endMonth) => setForm((s) => ({ ...s, endMonth }))}
+        minMonth={minEndMonth}
+        onChange={(endMonth) => setForm((s) => ({ ...s, endMonth }))}
       />
       <JarBillFormMessages amountWarning={amountWarning} error={error} />
     </>

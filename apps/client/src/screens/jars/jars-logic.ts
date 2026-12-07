@@ -102,7 +102,10 @@ export function buildSpendJarCardModel(
     isHighRatio: !isNegative && ratio > 0.85,
     donor,
     children: jar.children.map((goal) =>
-      buildGoalCardModel(goal, undefined, jar.name),
+      buildGoalCardModel(goal, undefined, jar.name, {
+        icon: jar.icon,
+        color: jar.color,
+      }),
     ),
     ariaLabel: `${jar.name}${isNegative ? `: âm ${vnd(Math.abs(jar.balance))}` : `: còn ${vnd(jar.balance)}`} đồng. Tháng này nạp ${vnd(jar.monthIn)}, chi ${vnd(jar.monthSpent)}`,
   };

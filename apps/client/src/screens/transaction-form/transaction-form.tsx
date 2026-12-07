@@ -193,7 +193,7 @@ export function TransactionForm({
   const jarChipModel = useMemo(
     () =>
       computeJarImpact({
-        jars: jarAssign.selectableExpenseJars,
+        jars: jarAssign.impactJars,
         categoryJarMap: jarAssign.categoryJarMap,
         txOverrideMap: jarAssign.txOverrideMap,
         selectedOverrideJarId: overrideJarId,
@@ -204,7 +204,7 @@ export function TransactionForm({
         original: originalRef,
       }),
     [
-      jarAssign.selectableExpenseJars,
+      jarAssign.impactJars,
       jarAssign.categoryJarMap,
       jarAssign.txOverrideMap,
       overrideJarId,

@@ -46,14 +46,15 @@ import {
   SectionTitle,
   SpendJarCard,
   UnallocatedCard,
-  UncategorizedSpendCard,
 } from "./jar-parts";
 import { JarSetupView } from "./jar-setup";
 import { vnd } from "./jar-shared";
 import { buildSpendJarCardModel, partitionOverviewJars } from "./jars-logic";
+import { JarsOverviewFooter } from "./jars-overview-footer";
 import { requestIncomeSplit } from "./pending-split-store";
 import { SavingGoalSubList } from "./saving-goal-sublist";
 import { useGoalCardActions } from "./use-goal-card-actions";
+import { allOverviewJarIds } from "./use-jar-map";
 import { useJarsLayout } from "./use-jars-layout";
 
 /** Tab Hũ (`V2Hu` + `V2DesktopHu`), thay thế tab Ngân sách. */
@@ -130,8 +131,8 @@ export function JarsScreen() {
   );
 
   const allSelectableIds = useMemo(
-    () => topJars.flatMap((j) => [j.id, ...j.children.map((c) => c.id)]),
-    [topJars],
+    () => allOverviewJarIds(overview),
+    [overview],
   );
   const selectedJarId = desktop
     ? (allSelectableIds.find((id) => id === pickedJar) ??
@@ -275,25 +276,18 @@ export function JarsScreen() {
           ) : null}
         </View>
 
-        {uncat && uncat.count > 0 ? (
-          <UncategorizedSpendCard
-            amount={uncat.amount}
-            count={uncat.count}
-            detail={uncatDetail}
-            onPress={() => {
-              const firstCid = uncat.categories[0]?.categoryId;
-              const cat = firstCid ? (catMap.get(firstCid) ?? null) : null;
-              if (cat) setAssignCat(cat);
-              else router.push("/danh-muc");
-            }}
-          />
-        ) : null}
-
-        {overview?.balance !== null && overview?.balance !== undefined ? (
-          <UiText size={10} color="tx3" style={{ paddingHorizontal: 4 }}>
-            {`Các hũ + Chưa chia = Số dư ${vnd(overview.balance)}. Dư cuối tháng tự giữ lại trong hũ.`}
-          </UiText>
-        ) : null}
+        <JarsOverviewFooter
+          topJars={topJars}
+          closedGoals={overview?.closedGoals ?? []}
+          selectedJarId={selectedJarId}
+          uncat={uncat}
+          uncatDetail={uncatDetail}
+          catMap={catMap}
+          balance={overview?.balance}
+          onSelectJar={openJar}
+          onAssignCat={setAssignCat}
+          onOpenCategories={() => router.push("/danh-muc")}
+        />
       </View>
     );
 

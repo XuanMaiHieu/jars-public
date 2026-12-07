@@ -1,6 +1,7 @@
 import { Input, UiText } from "@jars/ui/components";
-import type { Dispatch, SetStateAction } from "react";
+import { type Dispatch, type SetStateAction, useState } from "react";
 import { View } from "react-native";
+import { BillDueDayGrid, BillDueDayTrigger } from "./bill-due-day-picker";
 import { BILL_FORM_COPY, type BillFormState } from "./jar-bill-form-logic";
 import { displayVndInput, nextVndInputDigits } from "./jar-goal-form-logic";
 
@@ -11,6 +12,8 @@ type Props = {
 };
 
 export function JarBillAmountFields({ form, setForm, dueDayHint }: Props) {
+  const [dayOpen, setDayOpen] = useState(false);
+
   return (
     <>
       <View style={{ flexDirection: "row", gap: 10 }}>
@@ -27,18 +30,21 @@ export function JarBillAmountFields({ form, setForm, dueDayHint }: Props) {
           }
           containerStyle={{ flex: 1.4 }}
         />
-        <Input
-          label={BILL_FORM_COPY.dueDayLabel}
-          keyboardType="number-pad"
-          inputMode="numeric"
-          placeholder={BILL_FORM_COPY.dueDayPlaceholder}
-          value={form.dueDay}
-          onChangeText={(dueDay) =>
-            setForm((s) => ({ ...s, dueDay: dueDay.replace(/\D/g, "") }))
-          }
-          containerStyle={{ flex: 1 }}
+        <BillDueDayTrigger
+          dueDay={form.dueDay}
+          open={dayOpen}
+          onToggle={() => setDayOpen((prev) => !prev)}
         />
       </View>
+      {dayOpen ? (
+        <BillDueDayGrid
+          dueDay={form.dueDay}
+          onSelect={(dueDay) => {
+            setForm((s) => ({ ...s, dueDay }));
+            setDayOpen(false);
+          }}
+        />
+      ) : null}
       <UiText size={12} weight={600} color="tx3">
         {dueDayHint}
       </UiText>

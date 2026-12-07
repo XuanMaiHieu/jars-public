@@ -1,4 +1,7 @@
 import type { Category, JarDetail, JarView } from "@jars/core";
+import { ClosedGoalDetailCard } from "./closed-goal-detail-card";
+import { ClosedGoalsSection } from "./closed-goals-section";
+import { closedGoalsForParent } from "./closed-goals-section-logic";
 import { JarBillsSection } from "./jar-bills-section";
 import {
   JarCategoriesCard,
@@ -16,6 +19,7 @@ import { useJarDetailNav } from "./use-jar-detail-nav";
 type JarDetailContentProps = {
   d: JarDetail;
   jarsMap: ReadonlyMap<string, JarView>;
+  closedGoals?: readonly JarView[] | undefined;
   byId: ReadonlyMap<string, Category>;
   expenseCategories: readonly Category[];
   compactChart?: boolean | undefined;
@@ -23,11 +27,13 @@ type JarDetailContentProps = {
   onSelectLedgerRow: (row: JarLedgerRow) => void;
   onPickCategory: (cat: Category) => void;
   onCloseGoal: () => void;
+  onDeleted?: (() => void) | undefined;
 };
 
 export function JarDetailContent({
   d,
   jarsMap,
+  closedGoals = [],
   byId,
   expenseCategories,
   compactChart = false,
@@ -35,9 +41,32 @@ export function JarDetailContent({
   onSelectLedgerRow,
   onPickCategory,
   onCloseGoal,
+  onDeleted,
 }: JarDetailContentProps) {
   const nav = useJarDetailNav(d);
+  const isClosedGoal = d.kind === "goal" && d.status === "closed";
   const hasGoalCycles = d.kind === "goal" && Boolean(d.progress?.cycles);
+  const parentName = d.parentId
+    ? (jarsMap.get(d.parentId)?.name ?? null)
+    : null;
+  const childClosedGoals = closedGoalsForParent(closedGoals, d.id);
+
+  if (isClosedGoal) {
+    return (
+      <>
+        <ClosedGoalDetailCard
+          d={d}
+          parentName={parentName}
+          onDeleted={onDeleted ?? (() => undefined)}
+        />
+        <JarLedgerSection
+          d={d}
+          allJarsById={jarsMap}
+          onSelectRow={onSelectLedgerRow}
+        />
+      </>
+    );
+  }
 
   return (
     <>
@@ -66,6 +95,7 @@ export function JarDetailContent({
       />
       <JarHistoryChart d={d} compact={compactChart} />
       <JarChildGoalsSection goals={d.children} onOpenGoal={onSelectJar} />
+      <ClosedGoalsSection goals={childClosedGoals} onSelect={onSelectJar} />
       <JarLedgerSection
         d={d}
         allJarsById={jarsMap}

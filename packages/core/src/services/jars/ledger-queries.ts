@@ -31,25 +31,21 @@ import type {
   JarView,
   UncategorizedSpend,
 } from "../../domain/types";
-import { goalProgress } from "../../jars";
 import { addDays } from "../../stats/period";
 import { sameInstant } from "../../sync/instant";
 import { addMonths, monthOf, monthRange, toVnIso } from "../../time";
 import { createCheckpointService } from "../checkpoints";
 import { parseOrThrow, type ServiceContext } from "../context";
-import { buildGoalCyclesView } from "./goal-cycle-queries";
+import { buildClosedGoalViews, buildClosedJarView } from "./closed-jar-views";
 import { attachJarPlans } from "./jar-view-plans";
 import {
   activeOverrideJoinCond,
   investNetSince,
-  type JarRow,
   liveCategoryJarMap,
   liveJarRow,
   liveJarsOrdered,
   loanNetSince,
-  openJarsOrdered,
   type Reader,
-  singleJarLedgerAndSpend,
 } from "./shared";
 
 const HISTORY_MONTHS = 12;
@@ -164,7 +160,9 @@ export function buildJarViews(
   const mFirstDay = `${month}-01`;
   const mLastDay = addDays(mEnd.slice(0, 10), -1);
 
-  const openJars = openJarsOrdered(r);
+  const liveJars = liveJarsOrdered(r);
+  const liveJarIds = new Set(liveJars.map((j) => j.id));
+  const openJars = liveJars.filter((j) => j.status !== "closed");
   const openJarIds = new Set(openJars.map((j) => j.id));
   const openJarById = new Map(openJars.map((j) => [j.id, j]));
 
@@ -211,7 +209,7 @@ export function buildJarViews(
   }
 
   let minStart = mFirstDay;
-  for (const j of openJars) {
+  for (const j of liveJars) {
     if (j.startDate < minStart) minStart = j.startDate;
   }
   const spendRows = spendAggregates(r, minStart, untilVn);
@@ -223,9 +221,9 @@ export function buildJarViews(
   let uncatCount = 0;
 
   for (const row of spendRows) {
-    // Override trỏ tới hũ đã xoá hoặc đã đóng phải rơi về hũ của danh mục.
+    // Override trỏ tới hũ đã xoá mới rơi về hũ danh mục; hũ đã đóng giữ nguyên override.
     const validOverrideJarId =
-      row.overrideJarId !== null && openJarById.has(row.overrideJarId)
+      row.overrideJarId !== null && liveJarIds.has(row.overrideJarId)
         ? row.overrideJarId
         : null;
     const effectiveJarId =
@@ -282,6 +280,7 @@ export function buildJarViews(
       loanNet +
       investNet -
       (spentUpToNowByJar.get(j.id) ?? 0);
+    const totalSpent = spentUpToNowByJar.get(j.id) ?? 0;
     const monthSpent = monthSpentByJar.get(j.id) ?? 0;
     const monthIn =
       (ownMonthPosByJar.get(j.id) ?? 0) +
@@ -293,6 +292,7 @@ export function buildJarViews(
       balance,
       monthIn,
       monthSpent,
+      totalSpent,
       monthOut,
       loanNet,
       investNet,
@@ -306,6 +306,7 @@ export function buildJarViews(
     openJars,
     spendRows,
     catToJar,
+    liveJarIds,
     openJarById,
     viewById,
     allocateMonthPosByJar,
@@ -340,64 +341,6 @@ export function buildJarViews(
   return { allOpenViews: viewById, topLevelViews, uncategorizedSpend };
 }
 
-function buildClosedJarView(
-  r: Reader,
-  j: JarRow,
-  month: string,
-  instantIso: string,
-): JarView {
-  const untilVn = toVnIso(instantIso);
-  const todayVn = untilVn.slice(0, 10);
-  const { start: mStart, end: mEnd } = monthRange(month);
-  const { balance } = singleJarLedgerAndSpend(r, j, untilVn);
-  const monthRow = r
-    .select({
-      pos: sql<
-        number | null
-      >`sum(case when ${jarEntries.amount} > 0 and ${jarEntries.kind} = 'allocate' then ${jarEntries.amount} else 0 end)`,
-      neg: sql<
-        number | null
-      >`sum(case when ${jarEntries.amount} < 0 then -${jarEntries.amount} else 0 end)`,
-    })
-    .from(jarEntries)
-    .where(
-      and(
-        eq(jarEntries.jarId, j.id),
-        isNull(jarEntries.deletedAt),
-        gte(jarEntries.occurredAt, mStart),
-        lt(jarEntries.occurredAt, mEnd),
-      ),
-    )
-    .get();
-
-  return {
-    ...j,
-    balance,
-    monthIn: Number(monthRow?.pos ?? 0),
-    monthSpent: 0,
-    monthOut: Number(monthRow?.neg ?? 0),
-    loanNet: 0,
-    investNet: 0,
-    children: [],
-    progress:
-      j.kind === "goal" && j.target !== null && j.deadline !== null
-        ? goalProgress(
-            j.target,
-            balance,
-            j.deadline,
-            todayVn,
-            j.feedMonthly == null
-              ? undefined
-              : {
-                  feedMonthly: j.feedMonthly,
-                  monthReceived: Number(monthRow?.pos ?? 0),
-                },
-            buildGoalCyclesView(j, balance, [], [], todayVn) ?? undefined,
-          )
-        : null,
-  };
-}
-
 export function listJarsOverview(
   db: JarsDb,
   ctx: ServiceContext,
@@ -412,6 +355,7 @@ export function listJarsOverview(
     month,
     instantIso,
   );
+  const closedGoals = buildClosedGoalViews(db, month, instantIso);
 
   const { balance } = createCheckpointService(db, ctx).balance(instantIso);
   let totalJarBalance = 0;
@@ -424,6 +368,7 @@ export function listJarsOverview(
     balance,
     unallocated: balance === null ? null : balance - totalJarBalance,
     jars: topLevelViews,
+    closedGoals,
     uncategorizedSpend,
     pendingIncome,
   };
@@ -637,14 +582,14 @@ export function getJarDetail(
 
   const startIso = `${row.startDate}T00:00:00+07:00`;
   const effectiveFrom = mStart > startIso ? mStart : startIso;
-  const openJarIds = openJarsOrdered(db).map((j) => j.id);
+  const liveJarIds = liveJarsOrdered(db).map((j) => j.id);
   const spendCond =
     allJarCatIds.length > 0
       ? sql`(${jarOverrides.jarId} = ${jarId} OR (${jarOverrides.jarId} IS NULL AND ${inArray(transactions.categoryId, allJarCatIds)}))`
       : sql`${jarOverrides.jarId} = ${jarId}`;
 
   const txRows =
-    row.status === "closed" || effectiveFrom >= mEnd
+    effectiveFrom >= mEnd
       ? []
       : db
           .select({
@@ -664,7 +609,7 @@ export function getJarDetail(
           })
           .from(transactions)
           .innerJoin(categories, eq(categories.id, transactions.categoryId))
-          .leftJoin(jarOverrides, activeOverrideJoinCond(openJarIds))
+          .leftJoin(jarOverrides, activeOverrideJoinCond(liveJarIds))
           .where(
             and(
               isNull(transactions.deletedAt),
@@ -717,24 +662,21 @@ export function getJarDetail(
         ),
       )
       .get();
-    const spendRow =
-      row.status === "closed"
-        ? { total: 0 }
-        : db
-            .select({ total: sum(transactions.amount) })
-            .from(transactions)
-            .innerJoin(categories, eq(categories.id, transactions.categoryId))
-            .leftJoin(jarOverrides, activeOverrideJoinCond(openJarIds))
-            .where(
-              and(
-                isNull(transactions.deletedAt),
-                eq(categories.type, "expense"),
-                gte(transactions.occurredAt, startIso),
-                lt(transactions.occurredAt, end),
-                spendCond,
-              ),
-            )
-            .get();
+    const spendRow = db
+      .select({ total: sum(transactions.amount) })
+      .from(transactions)
+      .innerJoin(categories, eq(categories.id, transactions.categoryId))
+      .leftJoin(jarOverrides, activeOverrideJoinCond(liveJarIds))
+      .where(
+        and(
+          isNull(transactions.deletedAt),
+          eq(categories.type, "expense"),
+          gte(transactions.occurredAt, startIso),
+          lt(transactions.occurredAt, end),
+          spendCond,
+        ),
+      )
+      .get();
     const histLoanNet = isFirstSaving
       ? loanNetSince(db, row.startDate, end, false) +
         investNetSince(db, row.startDate, end, false)
@@ -747,7 +689,6 @@ export function getJarDetail(
   }
 
   const entryPeers = buildEntryPeers(db, entries);
-
   return {
     ...view,
     categoryIds,

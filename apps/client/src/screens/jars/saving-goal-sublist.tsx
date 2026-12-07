@@ -15,7 +15,10 @@ export function SavingGoalSubList({
 }) {
   if (savingJar.children.length === 0) return null;
   const goals = savingJar.children.map((g) =>
-    buildGoalCardModel(g, undefined, savingJar.name),
+    buildGoalCardModel(g, undefined, savingJar.name, {
+      icon: savingJar.icon,
+      color: savingJar.color,
+    }),
   );
   return (
     <CollapsibleGoalSubList

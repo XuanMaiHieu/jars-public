@@ -11,6 +11,7 @@ import {
   activeOverrideJoinCond,
   type JarRow,
   liveCategoryJarMap,
+  liveJarsOrdered,
   openJarsOrdered,
   type Reader,
 } from "./shared";
@@ -135,6 +136,7 @@ function loadEffectiveGoalSpends(
 ): GoalSpendTxRow[] {
   const openJarIds = openJarsOrdered(r).map((j) => j.id);
   const openJarIdSet = new Set(openJarIds);
+  const liveJarIds = liveJarsOrdered(r).map((j) => j.id);
   const openGoalIds = goals
     .map((g) => g.id)
     .filter((id) => openJarIdSet.has(id));
@@ -160,7 +162,7 @@ function loadEffectiveGoalSpends(
 
   const categoryRows = loadCategoryGoalSpends(
     r,
-    openJarIds,
+    liveJarIds,
     goalCatIds,
     catToJar,
     minStartIso,

@@ -5,6 +5,7 @@ import {
   type PriceFetcher,
   type PriceResult,
 } from "./fetcher";
+import { heldPhuQuyGoldProducts } from "./price-retention";
 import type { FetchLike, PriceStore, Provider } from "./types";
 
 export interface PriceService {
@@ -83,15 +84,17 @@ export function createPriceService(options: {
           )
           .map((p) => vnDate(p.firstAt ?? ""));
         const from = firstDates.sort()[0];
-        // Khoá theo (hôm nay, ngày bắt đầu): ghi thêm lần mua lùi ngày thì lấy bù lại ngay.
-        key = `${today}:${from ?? "-"}`;
+        const heldProducts = heldPhuQuyGoldProducts(positions);
+        // Khoá theo (hôm nay, ngày bắt đầu, danh sách mã giữ): mua thêm mã/ngày mới sẽ bù lại ngay.
+        key = `${today}:${from ?? "-"}:${heldProducts.join(",")}`;
         if (completedKey === key) return;
-        if (from !== undefined && from <= to) {
+        if (heldProducts.length > 0 && from !== undefined && from <= to) {
           await backfillPhuQuy({
             fetch,
             store,
             from,
             to,
+            products: heldProducts,
             sleep:
               options.sleep ??
               ((ms) => new Promise((resolve) => setTimeout(resolve, ms))),

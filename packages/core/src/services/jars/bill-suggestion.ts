@@ -15,7 +15,7 @@ import { suggestBillForExpense } from "../../jars/bills";
 import { toVnIso } from "../../time";
 import { parseOrThrow, type ServiceContext } from "../context";
 import { loadBillTxs } from "./bill-views";
-import { liveCategoryJarMap, openJarsOrdered } from "./shared";
+import { liveCategoryJarMap, liveJarsOrdered, openJarsOrdered } from "./shared";
 
 /** Gợi ý khoản cố định khớp nhất cho một giao dịch chi (PRD-07 §3.2). */
 export function suggestBillForTransaction(
@@ -29,7 +29,7 @@ export function suggestBillForTransaction(
 
   const resolved = resolveSpendJarForTx(db, txRow);
   if (!resolved) return null;
-  const { jar, openJarIds, catToJar } = resolved;
+  const { jar, liveJarIds, catToJar } = resolved;
 
   const bills = loadJarLiveBills(db, jar.id);
   if (bills.length === 0) return null;
@@ -46,7 +46,7 @@ export function suggestBillForTransaction(
   const markTxs = loadBillTxs(
     db,
     collectPaidTxIds(marks),
-    openJarIds,
+    liveJarIds,
     catToJar,
   );
   const suggestion = suggestBillForExpense({
@@ -76,16 +76,17 @@ function resolveSpendJarForTx(
   const openJars = openJarsOrdered(db);
   const openJarById = new Map(openJars.map((j) => [j.id, j]));
   const openJarIds = new Set(openJarById.keys());
+  const liveJarIds = new Set(liveJarsOrdered(db).map((j) => j.id));
   const catToJar = liveCategoryJarMap(db, openJarIds);
   const validOverride =
-    txRow.overrideJarId !== null && openJarIds.has(txRow.overrideJarId)
+    txRow.overrideJarId !== null && liveJarIds.has(txRow.overrideJarId)
       ? txRow.overrideJarId
       : null;
   const effectiveJarId =
     validOverride ?? catToJar.get(txRow.categoryId) ?? null;
   const jar =
     effectiveJarId !== null ? openJarById.get(effectiveJarId) : undefined;
-  return jar?.kind === "spend" ? { jar, openJarIds, catToJar } : null;
+  return jar?.kind === "spend" ? { jar, liveJarIds, catToJar } : null;
 }
 
 function loadTxWithOverride(db: JarsDb, id: string) {

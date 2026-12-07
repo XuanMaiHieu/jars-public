@@ -19,14 +19,14 @@ export function attachJarPlans(
   openJars: readonly JarRow[],
   spendRows: readonly DailySpendRow[],
   catToJar: ReadonlyMap<string, string>,
+  liveJarIds: ReadonlySet<string>,
   openJarById: ReadonlyMap<string, JarRow>,
   viewById: ReadonlyMap<string, JarView>,
   allocateMonthPosByJar: ReadonlyMap<string, number>,
   untilVn: string,
 ): void {
   const todayVn = untilVn.slice(0, 10);
-  const openJarIds = new Set(openJarById.keys());
-  attachSpendJarBills(r, openJars, viewById, catToJar, openJarIds, todayVn);
+  attachSpendJarBills(r, openJars, viewById, catToJar, liveJarIds, todayVn);
 
   const goalJars = openJars.filter(
     (j) => j.kind === "goal" && j.target !== null && j.deadline !== null,
@@ -38,6 +38,7 @@ export function attachJarPlans(
     goalJars,
     spendRows,
     catToJar,
+    liveJarIds,
     openJarById,
     viewById,
     allocateMonthPosByJar,
@@ -51,7 +52,7 @@ function attachSpendJarBills(
   openJars: readonly JarRow[],
   viewById: ReadonlyMap<string, JarView>,
   catToJar: ReadonlyMap<string, string>,
-  openJarIds: ReadonlySet<string>,
+  liveJarIds: ReadonlySet<string>,
   todayVn: string,
 ): void {
   const spendJars = openJars.filter((j) => j.kind === "spend");
@@ -64,7 +65,7 @@ function attachSpendJarBills(
     spendJars,
     balances,
     catToJar,
-    openJarIds,
+    liveJarIds,
     todayVn,
   );
   for (const j of spendJars) {
@@ -80,7 +81,8 @@ function attachGoalJarCycles(
   goalJars: readonly JarRow[],
   spendRows: readonly DailySpendRow[],
   catToJar: ReadonlyMap<string, string>,
-  openJarById: ReadonlyMap<string, JarRow>,
+  liveJarIds: ReadonlySet<string>,
+  _openJarById: ReadonlyMap<string, JarRow>,
   viewById: ReadonlyMap<string, JarView>,
   allocateMonthPosByJar: ReadonlyMap<string, number>,
   untilVn: string,
@@ -91,7 +93,7 @@ function attachGoalJarCycles(
     goalJars,
     spendRows,
     catToJar,
-    openJarById,
+    liveJarIds,
     untilVn,
   );
   const goalSkips = loadGoalSkipsByJar(

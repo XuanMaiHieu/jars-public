@@ -203,4 +203,38 @@ describe("jar-impact-logic", () => {
     });
     expect(prepaid?.goalChipText).toBe("Chi trước cho kỳ 08/2028");
   });
+
+  it("đánh dấu isClosed và tắt cảnh báo âm khi giao dịch đang gắn vào mục tiêu đã đóng", () => {
+    const closedGoal: JarView = {
+      ...jar("g-closed", "Mua quần áo", 0),
+      kind: "goal",
+      status: "closed",
+      target: 2_000_000,
+    };
+    const r = computeJarImpact({
+      jars: [ht, closedGoal],
+      categoryJarMap: new Map([["cat-cloth", "ht"]]),
+      txOverrideMap: new Map([["tx-1", "g-closed"]]),
+      selectedOverrideJarId: undefined,
+      occurredAt: "2026-12-06T11:48:00+07:00",
+      categoryId: "cat-cloth",
+      categoryType: "expense",
+      amount: 900_000,
+      original: {
+        id: "tx-1",
+        amount: 900_000,
+        categoryId: "cat-cloth",
+        categoryType: "expense",
+        occurredAt: "2026-12-06T11:48:00+07:00",
+      },
+    });
+    expect(r?.jarId).toBe("g-closed");
+    expect(r?.jarName).toBe("Mua quần áo");
+    expect(r?.isClosed).toBe(true);
+    expect(r?.showNegNote).toBe(false);
+    expect(r?.goalChipText).toBeNull();
+    expect(r?.ariaLabel).toBe(
+      "Mục tiêu Mua quần áo (đã đóng). Bấm để chuyển sang hũ khác",
+    );
+  });
 });

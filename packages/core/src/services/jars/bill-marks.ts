@@ -18,6 +18,7 @@ import { assertLiveSpendJar, type JarBillRow, liveBillRow } from "./bills";
 import {
   type JarRow,
   liveCategoryJarMap,
+  liveJarsOrdered,
   openJarsOrdered,
   type Reader,
 } from "./shared";
@@ -226,9 +227,10 @@ function assertNoValidPaidInMonth(
   const paidTxIds = marks
     .filter((m) => m.kind === "paid" && m.transactionId !== null)
     .map((m) => m.transactionId as string);
+  const liveJarIds = new Set(liveJarsOrdered(tx).map((j) => j.id));
   const openJarIds = new Set(openJarsOrdered(tx).map((j) => j.id));
   const catToJar = liveCategoryJarMap(tx, openJarIds);
-  const txList = loadBillTxs(tx, paidTxIds, openJarIds, catToJar);
+  const txList = loadBillTxs(tx, paidTxIds, liveJarIds, catToJar);
   const paidSummary = computeBillPaid(
     bill,
     month,

@@ -50,6 +50,7 @@ export function JarBillFormSheet({
           <JarBillFormFields
             form={s.form}
             setForm={s.setForm}
+            minEndMonth={bill?.startMonth ?? currentMonth}
             dueDayHint={s.labels.dueDayHint}
             expenseCategories={expenseCategories}
             amountWarning={s.amountWarning}

@@ -1,18 +1,14 @@
 import { isGoalParentEligible, type JarDetail, type JarView } from "@jars/core";
 import {
   CategoryIcon,
-  Dialog,
   LineChart,
   Pressable,
   UiIcon,
   UiText,
   useJarsUi,
-  useToast,
 } from "@jars/ui/components";
 import { useState } from "react";
 import { View } from "react-native";
-import { userMessage } from "../../data/errors";
-import { useUpdateJar } from "../../data/queries";
 import { JarBillsReserveTiles } from "./jar-bills-reserve-tiles";
 import {
   bpsToPercentText,
@@ -25,6 +21,7 @@ import { buildGoalCardModel, formatSavingJarSubline } from "./jars-logic";
 
 export { JarCategoriesCard, JarLedgerSection } from "./jar-detail-ledger";
 export { JarDetailSkeleton } from "./jar-detail-skeleton";
+export { useCloseGoalAction } from "./use-close-goal-action";
 
 export function JarSummaryCard({
   d,
@@ -408,44 +405,4 @@ export function JarChildGoalsSection({
 
 function formatGoalMonth(ymd: string): string {
   return `${ymd.slice(5, 7)}/${ymd.slice(0, 4)}`;
-}
-
-export function useCloseGoalAction(onDone: () => void) {
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const updateJar = useUpdateJar();
-  const { showToast } = useToast();
-
-  const dialog = (jar: JarDetail | undefined) =>
-    jar ? (
-      <Dialog
-        visible={confirmOpen}
-        title={`Đóng mục tiêu “${jar.name}”?`}
-        description="Số dư còn lại sẽ tự chuyển về hũ mẹ (hoặc Chưa chia nếu hũ mẹ đã xoá)."
-        confirmLabel="Đóng mục tiêu"
-        cancelLabel="Huỷ"
-        loading={updateJar.isPending}
-        onCancel={() => setConfirmOpen(false)}
-        onConfirm={() => {
-          updateJar.mutate(
-            { id: jar.id, patch: { status: "closed" } },
-            {
-              onSuccess: () => {
-                setConfirmOpen(false);
-                showToast({
-                  message: `Đã đóng mục tiêu “${jar.name}”`,
-                  tone: "success",
-                });
-                onDone();
-              },
-              onError: (e) => {
-                setConfirmOpen(false);
-                showToast({ message: userMessage(e), tone: "error" });
-              },
-            },
-          );
-        }}
-      />
-    ) : null;
-
-  return { open: () => setConfirmOpen(true), dialog };
 }

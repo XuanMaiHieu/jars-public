@@ -33,6 +33,7 @@ import {
   BPS_MAX,
   type JarRow,
   liveJarRow,
+  liveJarsOrdered,
   openJarsOrdered,
   singleJarLedgerAndSpend,
 } from "./shared";
@@ -171,36 +172,19 @@ export function updateJar(
       }
     }
 
-    // Đóng hũ mục tiêu: bù các override rơi ra ngoài rồi chuyển phần dư về hũ mẹ/Chưa chia.
+    // Đóng hũ mục tiêu (ADR 26): giữ nguyên override đã gắn, chỉ chuyển số dư còn lại về hũ mẹ/Chưa chia.
     if (
       cur.kind === "goal" &&
       cur.status !== "closed" &&
       merged.status === "closed"
     ) {
       const { balance } = singleJarLedgerAndSpend(tx, cur, untilVn);
-      const openMap = new Map(
-        openJarsOrdered(tx)
-          .filter((j) => j.id !== jarId)
-          .map((j) => [j.id, j]),
-      );
-      const catToJarAfter = new Map<string, JarRow>();
-      for (const jc of tx
-        .select()
-        .from(jarCategories)
-        .where(isNull(jarCategories.deletedAt))
-        .all()) {
-        const dest = openMap.get(jc.jarId);
-        if (dest) catToJarAfter.set(jc.categoryId, dest);
-      }
-      compensateFallenOverrides(tx, ctx, {
-        closingJar: cur,
-        untilVn,
-        stamp,
-        note: `Đóng mục tiêu ${merged.name}`,
-        catToJarAfter,
-      });
-
       if (balance !== 0) {
+        const openMap = new Map(
+          openJarsOrdered(tx)
+            .filter((j) => j.id !== jarId)
+            .map((j) => [j.id, j]),
+        );
         const parent =
           merged.parentId !== null ? openMap.get(merged.parentId) : undefined;
         if (parent) {
@@ -330,7 +314,7 @@ export function softDeleteJar(
     const untilVn = toVnIso(stamp);
 
     const openBefore = openJarsOrdered(tx);
-    const openIdsBefore = openBefore.map((j) => j.id);
+    const liveIdsBefore = liveJarsOrdered(tx).map((j) => j.id);
     const { balance } = singleJarLedgerAndSpend(tx, jar, untilVn);
 
     // Quy tắc xoá hũ có danh mục: tách phần bù chi cũ (spentMoved) khỏi balanceTo
@@ -342,7 +326,7 @@ export function softDeleteJar(
         .select({ total: sum(transactions.amount) })
         .from(transactions)
         .innerJoin(categories, eq(categories.id, transactions.categoryId))
-        .leftJoin(jarOverrides, activeOverrideJoinCond(openIdsBefore))
+        .leftJoin(jarOverrides, activeOverrideJoinCond(liveIdsBefore))
         .where(
           and(
             isNull(transactions.deletedAt),
