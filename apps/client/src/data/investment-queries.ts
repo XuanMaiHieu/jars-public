@@ -47,11 +47,12 @@ function useInvalidateInvestments() {
 }
 
 /** Tổng tài sản, Hôm nay, positions table (PRD-06 §6). */
-export function useInvestmentOverview() {
+export function useInvestmentOverview(opts?: { enabled?: boolean }) {
   const service = useDataService();
   return useQuery({
     queryKey: investmentOverviewKey,
     queryFn: () => service.getInvestmentOverview(),
+    ...(opts?.enabled !== undefined ? { enabled: opts.enabled } : {}),
   });
 }
 
@@ -85,11 +86,15 @@ export function useInvestment(id: string, opts?: { enabled?: boolean }) {
 }
 
 /** Buy / sell entries inside `YYYY-MM`, newest first. */
-export function useInvestmentEntries(month: string) {
+export function useInvestmentEntries(
+  month: string,
+  opts?: { enabled?: boolean },
+) {
   const service = useDataService();
   return useQuery({
     queryKey: investmentEntriesKey(month),
     queryFn: () => service.listInvestmentEntries({ month }),
+    ...(opts?.enabled !== undefined ? { enabled: opts.enabled } : {}),
   });
 }
 

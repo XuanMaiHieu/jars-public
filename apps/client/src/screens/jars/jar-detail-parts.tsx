@@ -1,6 +1,5 @@
-import { isGoalParentEligible, type JarDetail, type JarView } from "@jars/core";
+import { isGoalParentEligible, type JarDetail } from "@jars/core";
 import {
-  CategoryIcon,
   LineChart,
   Pressable,
   UiIcon,
@@ -9,6 +8,7 @@ import {
 } from "@jars/ui/components";
 import { useState } from "react";
 import { View } from "react-native";
+import type { GrowthInvestSummary } from "./growth-invest-logic";
 import { JarBillsReserveTiles } from "./jar-bills-reserve-tiles";
 import {
   bpsToPercentText,
@@ -17,20 +17,23 @@ import {
   toDmy,
   vnd,
 } from "./jar-shared";
-import { buildGoalCardModel, formatSavingJarSubline } from "./jars-logic";
+import { SavingJarSubSummary } from "./saving-invest-summary";
 
+export { JarChildGoalsSection } from "./jar-child-goals-section";
 export { JarCategoriesCard, JarLedgerSection } from "./jar-detail-ledger";
 export { JarDetailSkeleton } from "./jar-detail-skeleton";
 export { useCloseGoalAction } from "./use-close-goal-action";
 
 export function JarSummaryCard({
   d,
+  investSummary,
   onTransfer,
   onAddGoal,
   onEdit,
   onCloseGoal,
 }: {
   d: JarDetail;
+  investSummary?: GrowthInvestSummary | null | undefined;
   onTransfer: () => void;
   onAddGoal: () => void;
   onEdit: () => void;
@@ -51,6 +54,12 @@ export function JarSummaryCard({
     d.history.length >= 2 ? (d.history[d.history.length - 2]?.balance ?? 0) : 0;
   const balanceText = vnd(d.balance);
   const balanceSize = heroJarAmountSize(balanceText, 34);
+  const heroLabel =
+    d.kind === "saving"
+      ? investSummary
+        ? "Tiền mặt trong hũ"
+        : "Đang có"
+      : "Còn trong hũ";
 
   return (
     <View
@@ -65,7 +74,7 @@ export function JarSummaryCard({
     >
       <View>
         <UiText size={13} weight={700} color="tx2">
-          {d.kind === "saving" ? "Đang có" : "Còn trong hũ"}
+          {heroLabel}
         </UiText>
         <View
           style={{
@@ -196,9 +205,13 @@ export function JarSummaryCard({
           </UiText>
         </View>
       ) : (
-        <UiText size={13} weight={700} color="tx2">
-          {formatSavingJarSubline(d)}
-        </UiText>
+        <SavingJarSubSummary
+          summary={investSummary}
+          monthIn={d.monthIn}
+          loanNet={d.loanNet}
+          investNet={d.investNet}
+          growthColor={visual.color}
+        />
       )}
 
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
@@ -315,94 +328,4 @@ export function JarHistoryChart({
       />
     </View>
   );
-}
-
-export function JarChildGoalsSection({
-  goals,
-  onOpenGoal,
-}: {
-  goals: readonly JarView[];
-  onOpenGoal: (id: string) => void;
-}) {
-  const { palette } = useJarsUi();
-  if (goals.length === 0) return null;
-
-  return (
-    <View style={{ gap: 8 }}>
-      {goals.map((g) => {
-        const m = buildGoalCardModel(g);
-        const visual = resolveJarVisual(g, palette.acc);
-        return (
-          <Pressable
-            key={g.id}
-            accessibilityRole="button"
-            onPress={() => onOpenGoal(g.id)}
-            style={({ pressed }) => ({
-              padding: 14,
-              borderRadius: 20,
-              backgroundColor: pressed ? palette.s2 : palette.s1,
-              borderWidth: 1,
-              borderColor: palette.bd,
-              gap: 8,
-            })}
-          >
-            <View
-              style={{
-                flexDirection: "row",
-                flexWrap: "wrap",
-                alignItems: "center",
-                gap: 10,
-              }}
-            >
-              <CategoryIcon icon={visual.icon} color={visual.color} size="sm" />
-              <View style={{ flex: 1, minWidth: 110 }}>
-                <UiText size={15} weight={700} numberOfLines={1}>
-                  {g.name}
-                </UiText>
-                <UiText size={12} color="tx3" numberOfLines={1}>
-                  {g.deadline
-                    ? `Hạn ${formatGoalMonth(g.deadline)}`
-                    : "Mục tiêu"}
-                </UiText>
-              </View>
-              <View style={{ alignItems: "flex-end" }}>
-                <UiText size={16} weight={700}>
-                  {vnd(g.balance)}
-                </UiText>
-                {g.target ? (
-                  <UiText size={11} weight={700} color="tx3">
-                    {`/ ${vnd(g.target)}`}
-                  </UiText>
-                ) : null}
-              </View>
-            </View>
-            <View
-              style={{
-                height: 6,
-                borderRadius: 999,
-                backgroundColor: palette.s3,
-                overflow: "hidden",
-              }}
-            >
-              <View
-                style={{
-                  height: 6,
-                  width: `${m.pct}%`,
-                  borderRadius: 999,
-                  backgroundColor: m.reached ? palette.ok : visual.color,
-                }}
-              />
-            </View>
-            <UiText size={12} weight={700} color="tx2">
-              {m.statusLine}
-            </UiText>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
-function formatGoalMonth(ymd: string): string {
-  return `${ymd.slice(5, 7)}/${ymd.slice(0, 4)}`;
 }

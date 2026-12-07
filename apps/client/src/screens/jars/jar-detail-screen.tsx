@@ -1,4 +1,4 @@
-import type { Category, JarDetail, TransactionListItem } from "@jars/core";
+import type { Category, JarDetail } from "@jars/core";
 import { breakpoints, spacing } from "@jars/ui";
 import {
   CategoryIcon,
@@ -11,12 +11,10 @@ import {
   useJarsUi,
   useToast,
 } from "@jars/ui/components";
-import { useQueries, useQuery } from "@tanstack/react-query";
 import { Redirect, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Platform, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useDataService } from "../../data/data-provider";
 import { userMessage } from "../../data/errors";
 import {
   useCategories,
@@ -30,7 +28,6 @@ import { jarDetailSubtitle } from "./closed-goals-section-logic";
 import { IncomeSplitSheet } from "./income-split-sheet";
 import { JarAssignSheet } from "./jar-assign-sheet";
 import { JarDetailContent } from "./jar-detail-content";
-import { missingIncomeSourceMonths } from "./jar-detail-income-logic";
 import { JarDetailSkeleton, useCloseGoalAction } from "./jar-detail-parts";
 import type { LedgerDetailAction } from "./jar-ledger-detail-logic";
 import { JarLedgerDetailSheet } from "./jar-ledger-detail-sheet";
@@ -39,6 +36,7 @@ import { resolveJarVisual } from "./jar-shared";
 import type { JarLedgerRow } from "./jars-logic";
 import type { PendingIncomeSplitRequest } from "./pending-split-store";
 import { useJarAssignments } from "./use-jar-assignments";
+import { useJarDetailIncomeTxs } from "./use-jar-detail-income-txs";
 import { useJarMap } from "./use-jar-map";
 
 function useCategoryMap() {
@@ -56,12 +54,12 @@ function useJarLedgerOverlays({
   onNavigateJar: (jarId: string) => void;
 }) {
   const router = useRouter();
-  const service = useDataService();
   const { showToast } = useToast();
   const jarsMapInfo = useJarMap();
   const rulesQuery = useIncomeRules();
   const setTxJar = useSetTransactionJar();
   const jarAssign = useJarAssignments(month);
+  const incomeTransactionsById = useJarDetailIncomeTxs(jar, month);
 
   const [selectedRow, setSelectedRow] = useState<JarLedgerRow | null>(null);
   const [resplitReq, setResplitReq] =
@@ -71,46 +69,6 @@ function useJarLedgerOverlays({
     categoryId: string;
     categoryName: string;
   } | null>(null);
-
-  const hasAllocate = Boolean(
-    jar?.entries.some((e) => e.kind === "allocate" && e.sourceTxId !== null),
-  );
-  const monthTxQuery = useQuery({
-    queryKey: ["jar-detail-income-txs", month],
-    queryFn: () => service.listTransactions({ month }),
-    enabled: hasAllocate,
-  });
-
-  const sourceMonths = useMemo(
-    () =>
-      missingIncomeSourceMonths(
-        jar?.entries ?? [],
-        month,
-        monthTxQuery.data ?? [],
-      ),
-    [jar?.entries, month, monthTxQuery.data],
-  );
-  const sourceMonthQueries = useQueries({
-    queries: sourceMonths.map((sourceMonth) => ({
-      queryKey: ["jar-detail-income-txs", sourceMonth],
-      queryFn: () => service.listTransactions({ month: sourceMonth }),
-      enabled: hasAllocate,
-    })),
-  });
-
-  const incomeTransactionsById = useMemo(() => {
-    const out = new Map<string, TransactionListItem>();
-    const transactions = [
-      ...(monthTxQuery.data ?? []),
-      ...sourceMonthQueries.flatMap((query) => query.data ?? []),
-    ];
-    for (const tx of transactions) {
-      if (tx.category.type === "income") {
-        out.set(tx.id, tx);
-      }
-    }
-    return out;
-  }, [monthTxQuery.data, sourceMonthQueries]);
 
   const handleAction = (action: LedgerDetailAction) => {
     setSelectedRow(null);
@@ -217,7 +175,11 @@ function useJarLedgerOverlays({
     </>
   );
 
-  return { openRow: setSelectedRow, nodes };
+  const openRow = (row: JarLedgerRow) => {
+    if (row.investmentId) router.push(`/dau-tu/${row.investmentId}`);
+    else setSelectedRow(row);
+  };
+  return { openRow, nodes };
 }
 
 /** Panel chi tiết hũ bên phải (desktop `V2DesktopHu`). */
@@ -327,6 +289,7 @@ export function JarDetailPanel({
             d={d}
             jarsMap={jarsMap}
             closedGoals={closedGoals}
+            month={month}
             byId={byId}
             expenseCategories={expenseCategories}
             compactChart
@@ -463,6 +426,7 @@ export function JarDetailScreen() {
             d={d}
             jarsMap={jarsMap}
             closedGoals={closedGoals}
+            month={month}
             byId={byId}
             expenseCategories={expenseCategories}
             onSelectJar={(gid) => router.push(`/hu/${gid}`)}

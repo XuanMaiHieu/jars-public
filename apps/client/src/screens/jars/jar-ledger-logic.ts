@@ -1,5 +1,6 @@
 import {
   formatVnDate,
+  type InvestmentEntryListItem,
   type JarDetail,
   type JarEntry,
   type JarEntryPeer,
@@ -7,15 +8,17 @@ import {
   type Origin,
   toVnIso,
 } from "@jars/core";
+import { formatInvestmentEntrySubtitle } from "./growth-invest-logic";
 import { dm, signedVnd, vnd } from "./jar-shared";
 
 export interface JarLedgerRow {
   id: string;
-  kind: "expense" | "in" | "out" | "goal";
+  kind: "expense" | "in" | "out" | "goal" | "invest-buy" | "invest-sell";
   icon: string;
   color: string | null;
   title: string;
   subtitle: string;
+  badge?: string | undefined;
   amount: number;
   amountText: string;
   occurredAt: string;
@@ -31,6 +34,7 @@ export interface JarLedgerRow {
   entryKind?: JarEntry["kind"];
   sourceTxId?: string | null;
   transferGroup?: string | null;
+  investmentId?: string | undefined;
   peers: readonly JarEntryPeer[];
 }
 
@@ -48,10 +52,11 @@ export interface JarLedgerSummary {
   carryInText: string;
 }
 
-/** Trộn sổ cái và giao dịch chi, tính số dư chạy theo từng dòng. */
+/** Trộn sổ cái, giao dịch chi và giao dịch đầu tư, tính số dư chạy theo từng dòng. */
 export function buildJarLedgerDays(
   detail: JarDetail,
   allJarsById: ReadonlyMap<string, JarView>,
+  investmentEntries: readonly InvestmentEntryListItem[] = [],
 ): JarLedgerSummary {
   const carryInBalance =
     detail.history.length >= 2
@@ -160,6 +165,31 @@ export function buildJarLedgerDays(
       overridden: tx.overridden,
       transactionId: tx.id,
       categoryId: tx.categoryId,
+      peers: [],
+    });
+  }
+  const jarStartIso = `${detail.startDate}T00:00:00+07:00`;
+  for (const inv of investmentEntries) {
+    const invOccurred = toVnIso(inv.occurredAt);
+    if (invOccurred < jarStartIso) continue;
+    const isBuy = inv.kind === "buy";
+    rows.push({
+      id: `invest:${inv.id}`,
+      kind: isBuy ? "invest-buy" : "invest-sell",
+      icon: "currency_exchange",
+      color: null,
+      title: `${isBuy ? "Mua" : "Bán"} ${inv.investment.name}`,
+      subtitle: formatInvestmentEntrySubtitle(inv),
+      badge: "Đổi tài sản",
+      amount: inv.balanceEffect,
+      amountText: signedVnd(inv.balanceEffect),
+      occurredAt: invOccurred,
+      balanceBefore: 0,
+      balanceAfter: 0,
+      note: inv.note,
+      origin: inv.origin,
+      updatedAt: inv.updatedAt,
+      investmentId: inv.investmentId,
       peers: [],
     });
   }

@@ -1,7 +1,11 @@
-import type { Category, JarDetail, JarView } from "@jars/core";
+import type {
+  Category,
+  InvestmentEntryListItem,
+  JarDetail,
+  JarView,
+} from "@jars/core";
 import {
   CategoryIcon,
-  dim,
   Pressable,
   UiIcon,
   UiText,
@@ -9,23 +13,35 @@ import {
 } from "@jars/ui/components";
 import { useMemo } from "react";
 import { View } from "react-native";
+import { sumLedgerHeaderTotals } from "./growth-invest-logic";
+import { JarLedgerRowItem } from "./jar-ledger-row-item";
 import { shortVnd, vnd } from "./jar-shared";
 import { buildJarLedgerDays, type JarLedgerRow } from "./jars-logic";
 
 export function JarLedgerSection({
   d,
   allJarsById,
+  investmentEntries = [],
   onSelectRow,
 }: {
   d: JarDetail;
   allJarsById: ReadonlyMap<string, JarView>;
+  investmentEntries?: readonly InvestmentEntryListItem[] | undefined;
   onSelectRow: (row: JarLedgerRow) => void;
 }) {
   const { palette } = useJarsUi();
   const ledger = useMemo(
-    () => buildJarLedgerDays(d, allJarsById),
-    [d, allJarsById],
+    () => buildJarLedgerDays(d, allJarsById, investmentEntries),
+    [d, allJarsById, investmentEntries],
   );
+  const headerTotals = useMemo(
+    () => sumLedgerHeaderTotals(d, investmentEntries, d.startDate),
+    [d, investmentEntries],
+  );
+  const dayBalancePrefix =
+    d.kind === "saving" && investmentEntries.length > 0
+      ? "tiền mặt cuối ngày"
+      : "số dư cuối ngày";
 
   return (
     <View
@@ -53,10 +69,10 @@ export function JarLedgerSection({
         </UiText>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
           <UiText size={12} weight={700} color="inc">
-            {`+${vnd(d.monthIn)}`}
+            {`+${vnd(headerTotals.monthIn)}`}
           </UiText>
           <UiText size={12} weight={700} color="tx3">
-            {`−${vnd(d.monthOut)}`}
+            {`−${vnd(headerTotals.monthOut)}`}
           </UiText>
         </View>
       </View>
@@ -81,68 +97,15 @@ export function JarLedgerSection({
                 {day.label}
               </UiText>
               <UiText size={12} weight={700} color="tx3">
-                {`số dư cuối ngày ${day.endBalanceText}`}
+                {`${dayBalancePrefix} ${day.endBalanceText}`}
               </UiText>
             </View>
             {day.rows.map((r) => (
-              <Pressable
+              <JarLedgerRowItem
                 key={r.id}
-                accessibilityRole="button"
-                accessibilityLabel={`${r.title}, ${r.amountText} đồng`}
+                row={r}
                 onPress={() => onSelectRow(r)}
-                style={({ pressed }) => ({
-                  minHeight: dim.touch,
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 12,
-                  paddingVertical: 8,
-                  borderTopWidth: 1,
-                  borderTopColor: palette.bd,
-                  backgroundColor: pressed ? palette.s2 : "transparent",
-                })}
-              >
-                {r.kind === "expense" ? (
-                  <CategoryIcon icon={r.icon} color={r.color} size="xs" />
-                ) : (
-                  <View
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 12,
-                      backgroundColor: palette.s2,
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <UiIcon
-                      name={r.icon}
-                      size={20}
-                      color={r.kind === "in" ? "inc" : "tx2"}
-                    />
-                  </View>
-                )}
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <UiText size={14} weight={700} numberOfLines={1}>
-                    {r.title}
-                  </UiText>
-                  <UiText size={12} color="tx3" numberOfLines={1}>
-                    {r.subtitle}
-                  </UiText>
-                </View>
-                <UiText
-                  size={15}
-                  weight={700}
-                  color={
-                    r.kind === "expense"
-                      ? "exp"
-                      : r.kind === "in"
-                        ? "inc"
-                        : "tx2"
-                  }
-                >
-                  {r.amountText}
-                </UiText>
-              </Pressable>
+              />
             ))}
           </View>
         ))
