@@ -71,6 +71,16 @@ export function MonthJarStrip({ month, onPressAll }: MonthJarStripProps) {
           </View>
         </View>
 
+        {model.limitSummaryLine ? (
+          <UiText
+            size={12}
+            weight={700}
+            color={model.limitSummaryOver ? "warn" : "tx3"}
+          >
+            {model.limitSummaryLine}
+          </UiText>
+        ) : null}
+
         {model.rows.map((r) => (
           <View
             key={r.id}
@@ -125,10 +135,22 @@ export function MonthJarStrip({ month, onPressAll }: MonthJarStripProps) {
                 }}
               />
             </View>
-            <View style={{ minWidth: 84, flexShrink: 0 }}>
+            <View
+              style={{ minWidth: 84, flexShrink: 0, alignItems: "flex-end" }}
+            >
               <UiText size={14} weight={700} align="right">
                 {r.balanceText}
               </UiText>
+              {r.limitCaption ? (
+                <UiText
+                  size={11}
+                  weight={700}
+                  color={r.limitOver ? "warn" : "tx3"}
+                  align="right"
+                >
+                  {r.limitCaption}
+                </UiText>
+              ) : null}
             </View>
           </View>
         ))}

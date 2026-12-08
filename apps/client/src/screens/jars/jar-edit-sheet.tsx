@@ -9,7 +9,6 @@ import {
   Button,
   CategoryIcon,
   Dialog,
-  dim,
   Input,
   Pressable,
   ScrollColumn,
@@ -19,7 +18,7 @@ import {
   useJarsUi,
   useToast,
 } from "@jars/ui/components";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Platform, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { userMessage } from "../../data/errors";
@@ -32,6 +31,11 @@ import {
   useRestoreJar,
   useUpdateJar,
 } from "../../data/queries";
+import { JarEditAppearance } from "./jar-edit-appearance";
+import {
+  JarEditMonthlyLimitField,
+  parseOptionalMonthlyLimit,
+} from "./jar-edit-monthly-limit-field";
 import { JAR_ICONS } from "./jar-icons";
 import { resolveJarVisual } from "./jar-shared";
 
@@ -59,8 +63,10 @@ export function JarEditFormScreen({ editId, onClose }: JarEditFormScreenProps) {
   const reorderJars = useReorderJars();
 
   const isEdit = Boolean(editId);
-  const existing = detailQuery.data;
   const topJars = jarsQuery.data?.jars ?? [];
+  const existing =
+    detailQuery.data ??
+    (editId ? topJars.find((j) => j.id === editId) : undefined);
   const otherJars = useMemo(
     () => topJars.filter((j) => j.id !== editId),
     [topJars, editId],
@@ -80,6 +86,21 @@ export function JarEditFormScreen({ editId, onClose }: JarEditFormScreenProps) {
   const [color, setColor] = useState<string>(
     () => existing?.color ?? JAR_COLOR_OPTIONS[0] ?? palette.acc,
   );
+  const [limitDigits, setLimitDigits] = useState<string>(() =>
+    existing?.monthlyLimit != null ? String(existing.monthlyLimit) : "0",
+  );
+  const hydratedRef = useRef<string | null>(existing ? existing.id : null);
+  useEffect(() => {
+    if (!existing || hydratedRef.current === existing.id) return;
+    hydratedRef.current = existing.id;
+    setName(existing.name);
+    setKind(existing.kind === "saving" ? "saving" : "spend");
+    setIcon(existing.icon ?? JAR_ICONS[0]);
+    setColor(existing.color ?? JAR_COLOR_OPTIONS[0] ?? palette.acc);
+    setLimitDigits(
+      existing.monthlyLimit != null ? String(existing.monthlyLimit) : "0",
+    );
+  }, [existing, palette.acc]);
   const [error, setError] = useState<string | null>(null);
 
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -105,9 +126,12 @@ export function JarEditFormScreen({ editId, onClose }: JarEditFormScreenProps) {
       return;
     }
 
+    const monthlyLimit =
+      kind === "spend" ? parseOptionalMonthlyLimit(limitDigits) : null;
+
     if (isEdit && editId) {
       updateJar.mutate(
-        { id: editId, patch: { name: clean, icon, color } },
+        { id: editId, patch: { name: clean, icon, color, monthlyLimit } },
         {
           onSuccess: () => {
             showToast({ message: "Đã lưu hũ", tone: "success" });
@@ -130,6 +154,7 @@ export function JarEditFormScreen({ editId, onClose }: JarEditFormScreenProps) {
         target: null,
         deadline: null,
         feedBps: null,
+        monthlyLimit,
       },
       {
         onSuccess: () => {
@@ -158,7 +183,7 @@ export function JarEditFormScreen({ editId, onClose }: JarEditFormScreenProps) {
     });
   };
 
-  const hasCats = (existing?.categoryIds.length ?? 0) > 0;
+  const hasCats = (detailQuery.data?.categoryIds.length ?? 0) > 0;
 
   const confirmDelete = () => {
     if (!editId || !existing) return;
@@ -292,70 +317,30 @@ export function JarEditFormScreen({ editId, onClose }: JarEditFormScreenProps) {
           </View>
         ) : null}
 
-        <View style={{ gap: 8 }}>
-          <UiText size={13} weight={700} color="tx2">
-            Biểu tượng
-          </UiText>
-          <View
-            style={{
-              flexDirection: "row",
-              flexWrap: "wrap",
-              gap: spacing[2],
-              maxWidth: "100%",
-            }}
-          >
-            {JAR_ICONS.map((ic) => {
-              const on = icon === ic;
-              return (
-                <Pressable
-                  key={ic}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: on }}
-                  onPress={() => setIcon(ic)}
-                  style={{
-                    width: dim.touch,
-                    height: dim.touch,
-                    borderRadius: 12,
-                    backgroundColor: palette.s1,
-                    borderWidth: on ? 2 : 1,
-                    borderColor: on ? palette.acc : palette.bd,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <UiIcon name={ic} size={22} color="tx" />
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
+        {kind === "spend" ? (
+          <JarEditMonthlyLimitField
+            digits={limitDigits}
+            suggestedLimit={
+              existing && existing.monthIn > 0
+                ? Math.max(
+                    0,
+                    Math.round(
+                      (existing.monthIn - (existing.bills?.reserved ?? 0)) /
+                        100_000,
+                    ) * 100_000,
+                  )
+                : null
+            }
+            onChangeDigits={setLimitDigits}
+          />
+        ) : null}
 
-        <View style={{ gap: 8 }}>
-          <UiText size={13} weight={700} color="tx2">
-            Màu
-          </UiText>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            {JAR_COLOR_OPTIONS.slice(0, 16).map((hex) => {
-              const on = color === hex;
-              return (
-                <Pressable
-                  key={hex}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: on }}
-                  onPress={() => setColor(hex)}
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: 17,
-                    backgroundColor: hex,
-                    borderWidth: on ? 3 : 0,
-                    borderColor: palette.tx,
-                  }}
-                />
-              );
-            })}
-          </View>
-        </View>
+        <JarEditAppearance
+          icon={icon}
+          color={color}
+          onSelectIcon={setIcon}
+          onSelectColor={setColor}
+        />
 
         {isEdit ? (
           <View style={{ flexDirection: "row", gap: 8 }}>

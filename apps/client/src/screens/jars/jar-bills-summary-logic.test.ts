@@ -59,15 +59,15 @@ describe("thứ tự khoản cố định", () => {
     ]);
     expect(display.previousItems).toHaveLength(1);
     expect(display.cardLine).toBe(
-      "Còn tiêu được 1,86tr · giữ 1,08tr cho 3 khoản",
+      "Ngoài cố định 1,86tr · giữ 1,08tr cho 3 khoản",
     );
-    expect(display.reservedLine).toBe("Đang giữ 1.080.000");
-    expect(display.availableLine).toBe("Còn tiêu được 1.860.000");
+    expect(display.reservedLine).toBe("Giữ cố định 1.080.000");
+    expect(display.availableLine).toBe("Ngoài cố định 1.860.000");
     expect(display).toMatchObject({
-      balanceLabel: "Còn trong hũ",
-      reservedLabel: "Đang giữ",
+      balanceLabel: "Tổng trong hũ",
+      reservedLabel: "Giữ cố định",
       reservedValue: "1.080.000",
-      availableLabel: "Còn tiêu được",
+      availableLabel: "Ngoài cố định",
       availableValue: "1.860.000",
       availableNegative: false,
     });

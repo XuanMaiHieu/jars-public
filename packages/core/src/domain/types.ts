@@ -466,6 +466,8 @@ export interface Jar {
   renewMonths?: number | null;
   /** Goals only: anchor `YYYY-MM-DD` of the cycle schedule; null = `startDate` (PRD-08 §2.3). Set by the service, never by input. */
   cycleStart?: string | null;
+  /** Spend jars only: optional monthly spending limit (outside fixed bills), integer VND > 0. */
+  monthlyLimit?: number | null;
   status: JarStatus;
   sortOrder: number;
   updatedAt: string;
@@ -542,6 +544,42 @@ export interface JarGoalProgress {
   cycles?: GoalCyclesView;
 }
 
+export type JarMonthlyLimitStatus = "ok" | "warn" | "over";
+
+export interface JarMonthlyLimitView {
+  month: string;
+  limit: number;
+  /** Chi trong tháng tính vào giới hạn (= monthSpent - billExcluded, đã gồm billOverpay). */
+  spent: number;
+  /** Tiền khoản cố định được trừ khỏi giới hạn tháng này. */
+  billExcluded: number;
+  /** Phần chi vượt kế hoạch khoản cố định đã cộng vào `spent`. */
+  billOverpay: number;
+  /** limit - spent (âm khi vượt giới hạn). */
+  remaining: number;
+  /** Tiền rảnh hiện có trong hũ (= balance - reserved). */
+  freeBalance: number;
+  /** Thực tế có thể chi thêm mà không vượt giới hạn và không chạm khoản cố định (= min(remaining, freeBalance)). */
+  spendableNow: number;
+  /** spent / limit * 100 (>= 0, có thể > 100). */
+  pct: number;
+  /** Số ngày còn lại trong tháng (gồm hôm nay) nếu đang xem tháng hiện tại; null nếu tháng cũ; tổng ngày nếu tháng tương lai. */
+  daysLeft: number | null;
+  /** Gợi ý chi/ngày = floor(max(0, remaining) / daysLeft); null nếu daysLeft == null. */
+  perDay: number | null;
+  status: JarMonthlyLimitStatus;
+}
+
+export interface JarsMonthlyLimitSummary {
+  month: string;
+  jarCount: number;
+  totalLimit: number;
+  totalSpent: number;
+  totalRemaining: number;
+  pct: number;
+  status: JarMonthlyLimitStatus;
+}
+
 /** A jar evaluated for a month (default: current month, Vietnam time). */
 export interface JarView extends Jar {
   /**
@@ -577,6 +615,8 @@ export interface JarView extends Jar {
   progress: JarGoalProgress | null;
   /** Spend jars with active/late-mark bills in current VN month (PRD-07 §4). */
   bills?: JarBillsView | null;
+  /** Spend jars with monthlyLimit configured (ADR 27). */
+  monthlyLimitStatus?: JarMonthlyLimitView | null;
 }
 
 /** Expense the month could not put in any jar (category without jar, §4.5). */
@@ -601,6 +641,8 @@ export interface JarsOverview {
   uncategorizedSpend: UncategorizedSpend;
   /** Count of `listUnallocatedIncome()`. */
   pendingIncome: number;
+  /** Aggregate monthly limit across spend jars that have `monthlyLimit` set (ADR 27). */
+  monthlyLimitSummary?: JarsMonthlyLimitSummary | null;
 }
 
 /** An expense counted in a jar, for the jar detail. */

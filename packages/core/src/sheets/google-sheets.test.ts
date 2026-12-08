@@ -112,7 +112,7 @@ describe("specs", () => {
   });
   it("loans / loan_entries / jar tabs: display columns + *_SYNC_COLUMNS (ADR 19, 20)", () => {
     expect(JARS_TAB.header.join("|")).toBe(
-      "Tên|Loại|Hũ mẹ|id|name|icon|color|kind|parent_id|start_date|target|deadline|feed_bps|status|sort_order|updated_at|deleted_at|origin|feed_monthly|renew_months|cycle_start",
+      "Tên|Loại|Hũ mẹ|id|name|icon|color|kind|parent_id|start_date|target|deadline|feed_bps|status|sort_order|updated_at|deleted_at|origin|feed_monthly|renew_months|cycle_start|monthly_limit",
     );
     expect(JAR_CATEGORIES_TAB.header.join("|")).toBe(
       "Danh mục|Hũ|id|category_id|jar_id|updated_at|deleted_at|origin",
@@ -528,8 +528,8 @@ describe("ensureTabs", () => {
     });
   });
 
-  it("upgrades a prod jars header (… feed_monthly) by appending renew_months, cycle_start", async () => {
-    const oldHeader = JARS_TAB.header.slice(0, -2);
+  it("upgrades a prod jars header (… feed_monthly) by appending renew_months, cycle_start, monthly_limit", async () => {
+    const oldHeader = JARS_TAB.header.slice(0, -3);
     const { sheets, calls } = setup((c) => {
       if (c.method === "POST") return { status: 200, json: {} };
       if (c.url.includes("values:batchGet")) {
@@ -547,15 +547,15 @@ describe("ensureTabs", () => {
       valueInputOption: "RAW",
       data: [
         {
-          range: "'jars'!T1:U1",
-          values: [["renew_months", "cycle_start"]],
+          range: "'jars'!T1:V1",
+          values: [["renew_months", "cycle_start", "monthly_limit"]],
         },
       ],
     });
   });
 
   it("upgrades an S-11 jars tab with existing data rows intact and feed_monthly = null on read", async () => {
-    const oldHeader = JARS_TAB.header.slice(0, -3);
+    const oldHeader = JARS_TAB.header.slice(0, -4);
     const s11Row: (string | number)[] = [
       "Đồng hồ",
       "Mục tiêu",
@@ -583,7 +583,7 @@ describe("ensureTabs", () => {
           data?: { range: string; values: (string | number)[][] }[];
         };
         for (const item of body.data ?? []) {
-          if (item.range === "'jars'!S1:U1") {
+          if (item.range === "'jars'!S1:V1") {
             const firstRow = grid[0];
             item.values[0]?.forEach((cell, i) => {
               if (firstRow) firstRow[18 + i] = cell;
@@ -618,8 +618,10 @@ describe("ensureTabs", () => {
       valueInputOption: "RAW",
       data: [
         {
-          range: "'jars'!S1:U1",
-          values: [["feed_monthly", "renew_months", "cycle_start"]],
+          range: "'jars'!S1:V1",
+          values: [
+            ["feed_monthly", "renew_months", "cycle_start", "monthly_limit"],
+          ],
         },
       ],
     });

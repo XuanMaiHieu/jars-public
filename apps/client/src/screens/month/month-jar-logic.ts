@@ -9,10 +9,14 @@ export interface MonthJarStripRow {
   barColor: string;
   barPct: number;
   balanceText: string;
+  limitCaption: string | null;
+  limitOver: boolean;
   isNegative: boolean;
 }
 
 export interface MonthJarStripModel {
+  limitSummaryLine: string | null;
+  limitSummaryOver: boolean;
   rows: MonthJarStripRow[];
   growth: {
     name: string;
@@ -33,6 +37,24 @@ function priorityScore(j: JarView): number {
   return 3 + j.sortOrder;
 }
 
+/** Tóm tắt 1 dòng giới hạn chi tháng trên Tab Tháng (chỉ cộng hũ có giới hạn). */
+export function buildMonthLimitSummaryLine(
+  summary: JarsOverview["monthlyLimitSummary"],
+): { text: string; over: boolean } | null {
+  if (!summary) return null;
+  const monthNum = Number(summary.month.slice(5));
+  if (summary.totalRemaining < 0) {
+    return {
+      text: `Vượt giới hạn tháng ${monthNum} +${shortVnd(Math.abs(summary.totalRemaining))}`,
+      over: true,
+    };
+  }
+  return {
+    text: `Giới hạn tháng ${monthNum} · còn ${shortVnd(summary.totalRemaining)} / ${shortVnd(summary.totalLimit)}`,
+    over: summary.status !== "ok",
+  };
+}
+
 /** Chọn 2–3 hũ chi tiêu quan trọng nhất + dòng chân Tăng trưởng cho dải màn Tháng (`V2ThangHu.dc.html`). */
 export function buildMonthJarStrip(
   overview: JarsOverview,
@@ -50,15 +72,29 @@ export function buildMonthJarStrip(
   const rows: MonthJarStripRow[] = picked.map((j) => {
     const visual = resolveJarVisual(j, fallbackColor);
     const isNegative = j.balance < 0;
-    const ratio =
-      j.monthIn > 0 ? j.monthSpent / j.monthIn : j.monthSpent > 0 ? 1 : 0;
+    const lim = j.monthlyLimitStatus ?? null;
+    const ratio = lim
+      ? lim.pct / 100
+      : j.monthIn > 0
+        ? j.monthSpent / j.monthIn
+        : j.monthSpent > 0
+          ? 1
+          : 0;
+    const limitOver = lim ? lim.status !== "ok" : false;
+    const limitCaption = lim
+      ? lim.remaining >= 0
+        ? `còn ${shortVnd(lim.remaining)}`
+        : `vượt ${shortVnd(Math.abs(lim.remaining))}`
+      : null;
     return {
       id: j.id,
       name: j.name,
       color: visual.color,
-      barColor: isNegative ? "warn" : visual.color,
+      barColor: isNegative || limitOver ? "warn" : visual.color,
       barPct: Math.min(100, Math.max(0, ratio * 100)),
       balanceText: vnd(j.balance),
+      limitCaption,
+      limitOver,
       isNegative,
     };
   });
@@ -81,7 +117,11 @@ export function buildMonthJarStrip(
     parts.push(`${growth.name} ${growth.balanceShort}`);
   }
 
+  const summary = buildMonthLimitSummaryLine(overview.monthlyLimitSummary);
+
   return {
+    limitSummaryLine: summary?.text ?? null,
+    limitSummaryOver: summary?.over ?? false,
     rows,
     growth,
     ariaLabel: `Hũ: ${parts.join(", ")}. Mở tab Hũ`,

@@ -1,0 +1,1912 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "3ad82a1b-3c43-4e77-ae6b-82325efd7f36",
+  "prevId": "f36fdc9d-a111-4245-8a7d-219599096559",
+  "tables": {
+    "asset_prices": {
+      "name": "asset_prices",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "provider": {
+          "name": "provider",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "product": {
+          "name": "product",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "date": {
+          "name": "date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "buy": {
+          "name": "buy",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sell": {
+          "name": "sell",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "fetched_at": {
+          "name": "fetched_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "asset_prices_provider_product_date_idx": {
+          "name": "asset_prices_provider_product_date_idx",
+          "columns": ["provider", "product", "date"],
+          "isUnique": false
+        },
+        "asset_prices_updated_at_idx": {
+          "name": "asset_prices_updated_at_idx",
+          "columns": ["updated_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "asset_prices_provider_check": {
+          "name": "asset_prices_provider_check",
+          "value": "\"asset_prices\".\"provider\" IN ('phuquy', 'pnj', 'btmc', 'ancarat')"
+        },
+        "asset_prices_product_check": {
+          "name": "asset_prices_product_check",
+          "value": "\"asset_prices\".\"product\" IN ('ring', 'sjc', 'silver_1l', 'silver_5l', 'silver_10l', 'silver_500g', 'silver_1kg')"
+        },
+        "asset_prices_buy_check": {
+          "name": "asset_prices_buy_check",
+          "value": "typeof(\"asset_prices\".\"buy\") = 'integer' AND \"asset_prices\".\"buy\" > 0"
+        },
+        "asset_prices_sell_check": {
+          "name": "asset_prices_sell_check",
+          "value": "typeof(\"asset_prices\".\"sell\") = 'integer' AND \"asset_prices\".\"sell\" > 0"
+        },
+        "asset_prices_origin_check": {
+          "name": "asset_prices_origin_check",
+          "value": "\"asset_prices\".\"origin\" IN ('web', 'android', 'import')"
+        }
+      }
+    },
+    "balance_checkpoints": {
+      "name": "balance_checkpoints",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "at": {
+          "name": "at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "amount": {
+          "name": "amount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "balance_checkpoints_at_idx": {
+          "name": "balance_checkpoints_at_idx",
+          "columns": ["at"],
+          "isUnique": false
+        },
+        "balance_checkpoints_updated_at_idx": {
+          "name": "balance_checkpoints_updated_at_idx",
+          "columns": ["updated_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "balance_checkpoints_amount_check": {
+          "name": "balance_checkpoints_amount_check",
+          "value": "typeof(\"balance_checkpoints\".\"amount\") = 'integer'"
+        },
+        "balance_checkpoints_origin_check": {
+          "name": "balance_checkpoints_origin_check",
+          "value": "\"balance_checkpoints\".\"origin\" IN ('web', 'android', 'import')"
+        }
+      }
+    },
+    "budget_amounts": {
+      "name": "budget_amounts",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "budget_id": {
+          "name": "budget_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "effective_from": {
+          "name": "effective_from",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "amount": {
+          "name": "amount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "budget_amounts_budget_effective_idx": {
+          "name": "budget_amounts_budget_effective_idx",
+          "columns": ["budget_id", "effective_from"],
+          "isUnique": false
+        },
+        "budget_amounts_updated_at_idx": {
+          "name": "budget_amounts_updated_at_idx",
+          "columns": ["updated_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "budget_amounts_amount_check": {
+          "name": "budget_amounts_amount_check",
+          "value": "typeof(\"budget_amounts\".\"amount\") = 'integer' AND \"budget_amounts\".\"amount\" > 0"
+        },
+        "budget_amounts_origin_check": {
+          "name": "budget_amounts_origin_check",
+          "value": "\"budget_amounts\".\"origin\" IN ('web', 'android', 'import')"
+        }
+      }
+    },
+    "budgets": {
+      "name": "budgets",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "icon": {
+          "name": "icon",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "color": {
+          "name": "color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "period": {
+          "name": "period",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "category_ids": {
+          "name": "category_ids",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "start_date": {
+          "name": "start_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "end_date": {
+          "name": "end_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "rollover": {
+          "name": "rollover",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'none'"
+        },
+        "alert_pct": {
+          "name": "alert_pct",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 80
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "budgets_updated_at_idx": {
+          "name": "budgets_updated_at_idx",
+          "columns": ["updated_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "budgets_period_check": {
+          "name": "budgets_period_check",
+          "value": "\"budgets\".\"period\" IN ('week', 'month', 'year', 'custom')"
+        },
+        "budgets_scope_check": {
+          "name": "budgets_scope_check",
+          "value": "\"budgets\".\"scope\" IN ('all', 'include', 'exclude')"
+        },
+        "budgets_rollover_check": {
+          "name": "budgets_rollover_check",
+          "value": "\"budgets\".\"rollover\" IN ('none', 'surplus', 'both')"
+        },
+        "budgets_alert_pct_check": {
+          "name": "budgets_alert_pct_check",
+          "value": "typeof(\"budgets\".\"alert_pct\") = 'integer' AND \"budgets\".\"alert_pct\" BETWEEN 1 AND 100"
+        },
+        "budgets_origin_check": {
+          "name": "budgets_origin_check",
+          "value": "\"budgets\".\"origin\" IN ('web', 'android', 'import')"
+        }
+      }
+    },
+    "categories": {
+      "name": "categories",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "icon": {
+          "name": "icon",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "color": {
+          "name": "color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "categories_name_live_unique": {
+          "name": "categories_name_live_unique",
+          "columns": ["name"],
+          "isUnique": true,
+          "where": "\"categories\".\"deleted_at\" IS NULL"
+        },
+        "categories_updated_at_idx": {
+          "name": "categories_updated_at_idx",
+          "columns": ["updated_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "categories_type_check": {
+          "name": "categories_type_check",
+          "value": "\"categories\".\"type\" IN ('income', 'expense')"
+        },
+        "categories_origin_check": {
+          "name": "categories_origin_check",
+          "value": "\"categories\".\"origin\" IN ('web', 'android', 'import')"
+        }
+      }
+    },
+    "income_rules": {
+      "name": "income_rules",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "category_ids": {
+          "name": "category_ids",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "lines": {
+          "name": "lines",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "auto_apply": {
+          "name": "auto_apply",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "income_rules_updated_at_idx": {
+          "name": "income_rules_updated_at_idx",
+          "columns": ["updated_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "income_rules_auto_apply_check": {
+          "name": "income_rules_auto_apply_check",
+          "value": "typeof(\"income_rules\".\"auto_apply\") = 'integer' AND \"income_rules\".\"auto_apply\" IN (0, 1)"
+        },
+        "income_rules_origin_check": {
+          "name": "income_rules_origin_check",
+          "value": "\"income_rules\".\"origin\" IN ('web', 'android', 'import')"
+        }
+      }
+    },
+    "investment_entries": {
+      "name": "investment_entries",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "investment_id": {
+          "name": "investment_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "qty_milli": {
+          "name": "qty_milli",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "amount": {
+          "name": "amount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "investment_entries_investment_id_idx": {
+          "name": "investment_entries_investment_id_idx",
+          "columns": ["investment_id"],
+          "isUnique": false
+        },
+        "investment_entries_occurred_at_idx": {
+          "name": "investment_entries_occurred_at_idx",
+          "columns": ["occurred_at"],
+          "isUnique": false
+        },
+        "investment_entries_updated_at_idx": {
+          "name": "investment_entries_updated_at_idx",
+          "columns": ["updated_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "investment_entries_kind_check": {
+          "name": "investment_entries_kind_check",
+          "value": "\"investment_entries\".\"kind\" IN ('buy', 'sell')"
+        },
+        "investment_entries_qty_milli_check": {
+          "name": "investment_entries_qty_milli_check",
+          "value": "typeof(\"investment_entries\".\"qty_milli\") = 'integer' AND \"investment_entries\".\"qty_milli\" > 0"
+        },
+        "investment_entries_amount_check": {
+          "name": "investment_entries_amount_check",
+          "value": "typeof(\"investment_entries\".\"amount\") = 'integer' AND \"investment_entries\".\"amount\" > 0"
+        },
+        "investment_entries_origin_check": {
+          "name": "investment_entries_origin_check",
+          "value": "\"investment_entries\".\"origin\" IN ('web', 'android', 'import')"
+        }
+      }
+    },
+    "investments": {
+      "name": "investments",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "asset": {
+          "name": "asset",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "product": {
+          "name": "product",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "provider": {
+          "name": "provider",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "investments_updated_at_idx": {
+          "name": "investments_updated_at_idx",
+          "columns": ["updated_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "investments_asset_check": {
+          "name": "investments_asset_check",
+          "value": "\"investments\".\"asset\" IN ('gold', 'silver')"
+        },
+        "investments_product_check": {
+          "name": "investments_product_check",
+          "value": "\"investments\".\"product\" IN ('ring', 'sjc', 'silver_1l', 'silver_5l', 'silver_10l', 'silver_500g', 'silver_1kg')"
+        },
+        "investments_provider_check": {
+          "name": "investments_provider_check",
+          "value": "\"investments\".\"provider\" IN ('phuquy', 'pnj', 'btmc', 'ancarat')"
+        },
+        "investments_asset_product_check": {
+          "name": "investments_asset_product_check",
+          "value": "(\"investments\".\"asset\" = 'gold' AND \"investments\".\"product\" IN ('ring', 'sjc')) OR (\"investments\".\"asset\" = 'silver' AND \"investments\".\"product\" IN ('silver_1l', 'silver_5l', 'silver_10l', 'silver_500g', 'silver_1kg'))"
+        },
+        "investments_origin_check": {
+          "name": "investments_origin_check",
+          "value": "\"investments\".\"origin\" IN ('web', 'android', 'import')"
+        }
+      }
+    },
+    "jar_categories": {
+      "name": "jar_categories",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "category_id": {
+          "name": "category_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "jar_id": {
+          "name": "jar_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "jar_categories_category_id_unique": {
+          "name": "jar_categories_category_id_unique",
+          "columns": ["category_id"],
+          "isUnique": true
+        },
+        "jar_categories_jar_id_idx": {
+          "name": "jar_categories_jar_id_idx",
+          "columns": ["jar_id"],
+          "isUnique": false
+        },
+        "jar_categories_updated_at_idx": {
+          "name": "jar_categories_updated_at_idx",
+          "columns": ["updated_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "jar_categories_origin_check": {
+          "name": "jar_categories_origin_check",
+          "value": "\"jar_categories\".\"origin\" IN ('web', 'android', 'import')"
+        }
+      }
+    },
+    "jar_entries": {
+      "name": "jar_entries",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "jar_id": {
+          "name": "jar_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "amount": {
+          "name": "amount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_tx_id": {
+          "name": "source_tx_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "transfer_group": {
+          "name": "transfer_group",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "jar_entries_jar_id_idx": {
+          "name": "jar_entries_jar_id_idx",
+          "columns": ["jar_id"],
+          "isUnique": false
+        },
+        "jar_entries_source_tx_id_idx": {
+          "name": "jar_entries_source_tx_id_idx",
+          "columns": ["source_tx_id"],
+          "isUnique": false
+        },
+        "jar_entries_occurred_at_idx": {
+          "name": "jar_entries_occurred_at_idx",
+          "columns": ["occurred_at"],
+          "isUnique": false
+        },
+        "jar_entries_updated_at_idx": {
+          "name": "jar_entries_updated_at_idx",
+          "columns": ["updated_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "jar_entries_kind_check": {
+          "name": "jar_entries_kind_check",
+          "value": "\"jar_entries\".\"kind\" IN ('allocate', 'seed', 'transfer', 'release')"
+        },
+        "jar_entries_amount_check": {
+          "name": "jar_entries_amount_check",
+          "value": "typeof(\"jar_entries\".\"amount\") = 'integer' AND \"jar_entries\".\"amount\" <> 0"
+        },
+        "jar_entries_origin_check": {
+          "name": "jar_entries_origin_check",
+          "value": "\"jar_entries\".\"origin\" IN ('web', 'android', 'import')"
+        }
+      }
+    },
+    "jar_overrides": {
+      "name": "jar_overrides",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "transaction_id": {
+          "name": "transaction_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "jar_id": {
+          "name": "jar_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "jar_overrides_transaction_id_unique": {
+          "name": "jar_overrides_transaction_id_unique",
+          "columns": ["transaction_id"],
+          "isUnique": true
+        },
+        "jar_overrides_jar_id_idx": {
+          "name": "jar_overrides_jar_id_idx",
+          "columns": ["jar_id"],
+          "isUnique": false
+        },
+        "jar_overrides_updated_at_idx": {
+          "name": "jar_overrides_updated_at_idx",
+          "columns": ["updated_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "jar_overrides_origin_check": {
+          "name": "jar_overrides_origin_check",
+          "value": "\"jar_overrides\".\"origin\" IN ('web', 'android', 'import')"
+        }
+      }
+    },
+    "jars": {
+      "name": "jars",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "icon": {
+          "name": "icon",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "color": {
+          "name": "color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "start_date": {
+          "name": "start_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "target": {
+          "name": "target",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "deadline": {
+          "name": "deadline",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "feed_bps": {
+          "name": "feed_bps",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "feed_monthly": {
+          "name": "feed_monthly",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "renew_months": {
+          "name": "renew_months",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "cycle_start": {
+          "name": "cycle_start",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "monthly_limit": {
+          "name": "monthly_limit",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'active'"
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "jars_updated_at_idx": {
+          "name": "jars_updated_at_idx",
+          "columns": ["updated_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "jars_kind_check": {
+          "name": "jars_kind_check",
+          "value": "\"jars\".\"kind\" IN ('spend', 'saving', 'goal')"
+        },
+        "jars_status_check": {
+          "name": "jars_status_check",
+          "value": "\"jars\".\"status\" IN ('active', 'reached', 'closed')"
+        },
+        "jars_target_check": {
+          "name": "jars_target_check",
+          "value": "\"jars\".\"target\" IS NULL OR (typeof(\"jars\".\"target\") = 'integer' AND \"jars\".\"target\" > 0)"
+        },
+        "jars_feed_bps_check": {
+          "name": "jars_feed_bps_check",
+          "value": "\"jars\".\"feed_bps\" IS NULL OR (typeof(\"jars\".\"feed_bps\") = 'integer' AND \"jars\".\"feed_bps\" BETWEEN 0 AND 10000)"
+        },
+        "jars_feed_monthly_check": {
+          "name": "jars_feed_monthly_check",
+          "value": "\"jars\".\"feed_monthly\" IS NULL OR (typeof(\"jars\".\"feed_monthly\") = 'integer' AND \"jars\".\"feed_monthly\" > 0)"
+        },
+        "jars_renew_months_check": {
+          "name": "jars_renew_months_check",
+          "value": "\"jars\".\"renew_months\" IS NULL OR (typeof(\"jars\".\"renew_months\") = 'integer' AND \"jars\".\"renew_months\" BETWEEN 1 AND 36)"
+        },
+        "jars_monthly_limit_check": {
+          "name": "jars_monthly_limit_check",
+          "value": "\"jars\".\"monthly_limit\" IS NULL OR (typeof(\"jars\".\"monthly_limit\") = 'integer' AND \"jars\".\"monthly_limit\" > 0)"
+        },
+        "jars_origin_check": {
+          "name": "jars_origin_check",
+          "value": "\"jars\".\"origin\" IN ('web', 'android', 'import')"
+        }
+      }
+    },
+    "loan_entries": {
+      "name": "loan_entries",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "loan_id": {
+          "name": "loan_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "amount": {
+          "name": "amount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "loan_entries_loan_id_idx": {
+          "name": "loan_entries_loan_id_idx",
+          "columns": ["loan_id"],
+          "isUnique": false
+        },
+        "loan_entries_occurred_at_idx": {
+          "name": "loan_entries_occurred_at_idx",
+          "columns": ["occurred_at"],
+          "isUnique": false
+        },
+        "loan_entries_updated_at_idx": {
+          "name": "loan_entries_updated_at_idx",
+          "columns": ["updated_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "loan_entries_kind_check": {
+          "name": "loan_entries_kind_check",
+          "value": "\"loan_entries\".\"kind\" IN ('principal', 'repayment', 'forgive')"
+        },
+        "loan_entries_amount_check": {
+          "name": "loan_entries_amount_check",
+          "value": "typeof(\"loan_entries\".\"amount\") = 'integer' AND \"loan_entries\".\"amount\" > 0"
+        },
+        "loan_entries_origin_check": {
+          "name": "loan_entries_origin_check",
+          "value": "\"loan_entries\".\"origin\" IN ('web', 'android', 'import')"
+        }
+      }
+    },
+    "loans": {
+      "name": "loans",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "direction": {
+          "name": "direction",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "person": {
+          "name": "person",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "due_date": {
+          "name": "due_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "loans_updated_at_idx": {
+          "name": "loans_updated_at_idx",
+          "columns": ["updated_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "loans_direction_check": {
+          "name": "loans_direction_check",
+          "value": "\"loans\".\"direction\" IN ('lend', 'borrow')"
+        },
+        "loans_origin_check": {
+          "name": "loans_origin_check",
+          "value": "\"loans\".\"origin\" IN ('web', 'android', 'import')"
+        }
+      }
+    },
+    "meta": {
+      "name": "meta",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "value": {
+          "name": "value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "transactions": {
+      "name": "transactions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "category_id": {
+          "name": "category_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "amount": {
+          "name": "amount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "transactions_occurred_at_idx": {
+          "name": "transactions_occurred_at_idx",
+          "columns": ["occurred_at"],
+          "isUnique": false
+        },
+        "transactions_category_id_idx": {
+          "name": "transactions_category_id_idx",
+          "columns": ["category_id"],
+          "isUnique": false
+        },
+        "transactions_updated_at_idx": {
+          "name": "transactions_updated_at_idx",
+          "columns": ["updated_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "transactions_category_id_categories_id_fk": {
+          "name": "transactions_category_id_categories_id_fk",
+          "tableFrom": "transactions",
+          "tableTo": "categories",
+          "columnsFrom": ["category_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "transactions_amount_check": {
+          "name": "transactions_amount_check",
+          "value": "typeof(\"transactions\".\"amount\") = 'integer' AND \"transactions\".\"amount\" > 0"
+        },
+        "transactions_origin_check": {
+          "name": "transactions_origin_check",
+          "value": "\"transactions\".\"origin\" IN ('web', 'android', 'import')"
+        }
+      }
+    },
+    "goal_cycle_marks": {
+      "name": "goal_cycle_marks",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "jar_id": {
+          "name": "jar_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "cycle_start": {
+          "name": "cycle_start",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "cycle_deadline": {
+          "name": "cycle_deadline",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "goal_cycle_marks_jar_id_idx": {
+          "name": "goal_cycle_marks_jar_id_idx",
+          "columns": ["jar_id"],
+          "isUnique": false
+        },
+        "goal_cycle_marks_updated_at_idx": {
+          "name": "goal_cycle_marks_updated_at_idx",
+          "columns": ["updated_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "goal_cycle_marks_kind_check": {
+          "name": "goal_cycle_marks_kind_check",
+          "value": "\"goal_cycle_marks\".\"kind\" IN ('skip')"
+        },
+        "goal_cycle_marks_dates_check": {
+          "name": "goal_cycle_marks_dates_check",
+          "value": "\"goal_cycle_marks\".\"cycle_start\" GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]' AND \"goal_cycle_marks\".\"cycle_deadline\" GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]' AND \"goal_cycle_marks\".\"cycle_deadline\" >= \"goal_cycle_marks\".\"cycle_start\""
+        },
+        "goal_cycle_marks_origin_check": {
+          "name": "goal_cycle_marks_origin_check",
+          "value": "\"goal_cycle_marks\".\"origin\" IN ('web', 'android', 'import')"
+        }
+      }
+    },
+    "jar_bill_marks": {
+      "name": "jar_bill_marks",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bill_id": {
+          "name": "bill_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "month": {
+          "name": "month",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "transaction_id": {
+          "name": "transaction_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "jar_bill_marks_bill_month_idx": {
+          "name": "jar_bill_marks_bill_month_idx",
+          "columns": ["bill_id", "month"],
+          "isUnique": false
+        },
+        "jar_bill_marks_transaction_id_idx": {
+          "name": "jar_bill_marks_transaction_id_idx",
+          "columns": ["transaction_id"],
+          "isUnique": false
+        },
+        "jar_bill_marks_updated_at_idx": {
+          "name": "jar_bill_marks_updated_at_idx",
+          "columns": ["updated_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "jar_bill_marks_kind_check": {
+          "name": "jar_bill_marks_kind_check",
+          "value": "\"jar_bill_marks\".\"kind\" IN ('paid', 'skip')"
+        },
+        "jar_bill_marks_tx_check": {
+          "name": "jar_bill_marks_tx_check",
+          "value": "(\"jar_bill_marks\".\"kind\" = 'paid') = (\"jar_bill_marks\".\"transaction_id\" IS NOT NULL)"
+        },
+        "jar_bill_marks_month_check": {
+          "name": "jar_bill_marks_month_check",
+          "value": "\"jar_bill_marks\".\"month\" GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]'"
+        },
+        "jar_bill_marks_origin_check": {
+          "name": "jar_bill_marks_origin_check",
+          "value": "\"jar_bill_marks\".\"origin\" IN ('web', 'android', 'import')"
+        }
+      }
+    },
+    "jar_bills": {
+      "name": "jar_bills",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "jar_id": {
+          "name": "jar_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "amount": {
+          "name": "amount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "due_day": {
+          "name": "due_day",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "category_id": {
+          "name": "category_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "start_month": {
+          "name": "start_month",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "end_month": {
+          "name": "end_month",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "jar_bills_jar_id_idx": {
+          "name": "jar_bills_jar_id_idx",
+          "columns": ["jar_id"],
+          "isUnique": false
+        },
+        "jar_bills_updated_at_idx": {
+          "name": "jar_bills_updated_at_idx",
+          "columns": ["updated_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "jar_bills_amount_check": {
+          "name": "jar_bills_amount_check",
+          "value": "typeof(\"jar_bills\".\"amount\") = 'integer' AND \"jar_bills\".\"amount\" > 0"
+        },
+        "jar_bills_due_day_check": {
+          "name": "jar_bills_due_day_check",
+          "value": "typeof(\"jar_bills\".\"due_day\") = 'integer' AND \"jar_bills\".\"due_day\" BETWEEN 1 AND 31"
+        },
+        "jar_bills_months_check": {
+          "name": "jar_bills_months_check",
+          "value": "\"jar_bills\".\"start_month\" GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]' AND (\"jar_bills\".\"end_month\" IS NULL OR (\"jar_bills\".\"end_month\" GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]' AND \"jar_bills\".\"end_month\" >= \"jar_bills\".\"start_month\"))"
+        },
+        "jar_bills_origin_check": {
+          "name": "jar_bills_origin_check",
+          "value": "\"jar_bills\".\"origin\" IN ('web', 'android', 'import')"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

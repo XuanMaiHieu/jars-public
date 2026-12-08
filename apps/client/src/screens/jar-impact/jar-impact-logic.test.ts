@@ -237,4 +237,51 @@ describe("jar-impact-logic", () => {
       "Mục tiêu Mua quần áo (đã đóng). Bấm để chuyển sang hũ khác",
     );
   });
+
+  it("hiển thị dự báo giới hạn chi tháng khi hũ có monthlyLimitStatus và ẩn khi gắn khoản cố định", () => {
+    const limited: JarView = {
+      ...ht,
+      monthlyLimit: 4_000_000,
+      monthlyLimitStatus: {
+        month: "2027-01",
+        limit: 4_000_000,
+        spent: 1_200_000,
+        billExcluded: 0,
+        billOverpay: 0,
+        remaining: 2_800_000,
+        freeBalance: 5_000_000,
+        spendableNow: 2_800_000,
+        pct: 30,
+        daysLeft: 10,
+        perDay: 280_000,
+        status: "ok",
+      },
+    };
+    const r1 = computeJarImpact({
+      jars: [limited],
+      categoryJarMap: new Map([["cat-fun", "ht"]]),
+      txOverrideMap: new Map(),
+      selectedOverrideJarId: undefined,
+      occurredAt: "2027-01-10T10:00:00+07:00",
+      categoryId: "cat-fun",
+      categoryType: "expense",
+      amount: 3_000_000,
+    });
+    expect(r1?.limitLine).toBe("Giới hạn tháng 1 còn 2,8tr → vượt 0,2tr");
+    expect(r1?.isOverLimitAfter).toBe(true);
+
+    const r2 = computeJarImpact({
+      jars: [limited],
+      categoryJarMap: new Map([["cat-fun", "ht"]]),
+      txOverrideMap: new Map(),
+      selectedOverrideJarId: undefined,
+      occurredAt: "2027-01-10T10:00:00+07:00",
+      categoryId: "cat-fun",
+      categoryType: "expense",
+      amount: 500_000,
+      excludeMonthlyLimit: true,
+    });
+    expect(r2?.limitLine).toBeNull();
+    expect(r2?.isOverLimitAfter).toBe(false);
+  });
 });

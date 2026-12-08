@@ -1,4 +1,4 @@
-import type { Category, JarDetail } from "@jars/core";
+import type { Category } from "@jars/core";
 import { breakpoints, spacing } from "@jars/ui";
 import {
   CategoryIcon,
@@ -9,177 +9,27 @@ import {
   UiIcon,
   UiText,
   useJarsUi,
-  useToast,
 } from "@jars/ui/components";
 import { Redirect, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Platform, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { userMessage } from "../../data/errors";
-import {
-  useCategories,
-  useIncomeRules,
-  useJar,
-  useSetTransactionJar,
-} from "../../data/queries";
+import { useCategories, useJar } from "../../data/queries";
 import { screenState } from "../../ui/screen-state";
-import { JarOverrideSheet } from "../jar-impact/jar-impact-chip";
 import { jarDetailSubtitle } from "./closed-goals-section-logic";
-import { IncomeSplitSheet } from "./income-split-sheet";
 import { JarAssignSheet } from "./jar-assign-sheet";
 import { JarDetailContent } from "./jar-detail-content";
 import { JarDetailSkeleton, useCloseGoalAction } from "./jar-detail-parts";
-import type { LedgerDetailAction } from "./jar-ledger-detail-logic";
-import { JarLedgerDetailSheet } from "./jar-ledger-detail-sheet";
 import { IconButton } from "./jar-parts";
 import { resolveJarVisual } from "./jar-shared";
-import type { JarLedgerRow } from "./jars-logic";
-import type { PendingIncomeSplitRequest } from "./pending-split-store";
-import { useJarAssignments } from "./use-jar-assignments";
-import { useJarDetailIncomeTxs } from "./use-jar-detail-income-txs";
+import { useJarLedgerOverlays } from "./use-jar-ledger-overlays";
 import { useJarMap } from "./use-jar-map";
+import { useSweepSurplusAction } from "./use-sweep-surplus-action";
 
 function useCategoryMap() {
   const { data } = useCategories();
   return useMemo(() => new Map((data ?? []).map((c) => [c.id, c])), [data]);
-}
-
-function useJarLedgerOverlays({
-  jar,
-  month,
-  onNavigateJar,
-}: {
-  jar: JarDetail | undefined;
-  month: string;
-  onNavigateJar: (jarId: string) => void;
-}) {
-  const router = useRouter();
-  const { showToast } = useToast();
-  const jarsMapInfo = useJarMap();
-  const rulesQuery = useIncomeRules();
-  const setTxJar = useSetTransactionJar();
-  const jarAssign = useJarAssignments(month);
-  const incomeTransactionsById = useJarDetailIncomeTxs(jar, month);
-
-  const [selectedRow, setSelectedRow] = useState<JarLedgerRow | null>(null);
-  const [resplitReq, setResplitReq] =
-    useState<PendingIncomeSplitRequest | null>(null);
-  const [overrideTx, setOverrideTx] = useState<{
-    txId: string;
-    categoryId: string;
-    categoryName: string;
-  } | null>(null);
-
-  const handleAction = (action: LedgerDetailAction) => {
-    setSelectedRow(null);
-    if (action.kind === "close") return;
-    if (action.kind === "open-jar") {
-      onNavigateJar(action.jarId);
-      return;
-    }
-    if (action.kind === "reverse-transfer") {
-      router.push({
-        pathname: "/hu/form",
-        params: {
-          screen: "chuyen",
-          from: action.fromJarId,
-          to: action.toJarId,
-          amount: String(action.amount),
-          note: action.note,
-        },
-      });
-      return;
-    }
-    if (action.kind === "open-tx") {
-      router.push(`/giao-dich/${action.txId}`);
-      return;
-    }
-    if (action.kind === "resplit-income") {
-      setResplitReq({
-        txId: action.txId,
-        categoryName: action.categoryName,
-        amount: action.amount,
-        isResplit: true,
-      });
-      return;
-    }
-    if (action.kind === "change-expense-jar") {
-      setOverrideTx({
-        txId: action.txId,
-        categoryId: action.categoryId,
-        categoryName: action.categoryName,
-      });
-    }
-  };
-
-  const defaultOverrideJarId = overrideTx
-    ? (jarAssign.categoryJarMap.get(overrideTx.categoryId) ?? null)
-    : null;
-  const selectedOverrideJarId = overrideTx
-    ? (jarAssign.txOverrideMap.get(overrideTx.txId) ?? defaultOverrideJarId)
-    : null;
-
-  const nodes = (
-    <>
-      {jar ? (
-        <JarLedgerDetailSheet
-          visible={selectedRow !== null}
-          row={selectedRow}
-          jar={jar}
-          allJarsById={jarsMapInfo.map}
-          incomeTransactionsById={incomeTransactionsById}
-          incomeRules={rulesQuery.data ?? []}
-          onAction={handleAction}
-          onClose={() => setSelectedRow(null)}
-        />
-      ) : null}
-      {resplitReq ? (
-        <IncomeSplitSheet
-          key={`resplit:${resplitReq.txId}`}
-          request={resplitReq}
-          onClose={() => setResplitReq(null)}
-        />
-      ) : null}
-      {overrideTx ? (
-        <JarOverrideSheet
-          visible
-          categoryName={overrideTx.categoryName}
-          jars={jarAssign.selectableExpenseJars}
-          selectedJarId={selectedOverrideJarId}
-          defaultJarId={defaultOverrideJarId}
-          onSelect={(targetJarId) => {
-            setTxJar.mutate(
-              { transactionId: overrideTx.txId, jarId: targetJarId },
-              {
-                onSuccess: () => {
-                  const destName =
-                    jarAssign.selectableExpenseJars.find(
-                      (j) => j.id === (targetJarId ?? defaultOverrideJarId),
-                    )?.name ?? "hũ mặc định";
-                  showToast({
-                    message:
-                      targetJarId === null
-                        ? `Đã đưa về ${destName}`
-                        : `Đã chuyển khoản chi sang ${destName}`,
-                    tone: "success",
-                  });
-                },
-                onError: (e) =>
-                  showToast({ message: userMessage(e), tone: "error" }),
-              },
-            );
-          }}
-          onClose={() => setOverrideTx(null)}
-        />
-      ) : null}
-    </>
-  );
-
-  const openRow = (row: JarLedgerRow) => {
-    if (row.investmentId) router.push(`/dau-tu/${row.investmentId}`);
-    else setSelectedRow(row);
-  };
-  return { openRow, nodes };
 }
 
 /** Panel chi tiết hũ bên phải (desktop `V2DesktopHu`). */
@@ -204,6 +54,7 @@ export function JarDetailPanel({
   const [assignCat, setAssignCat] = useState<Category | null>(null);
 
   const d = q.data;
+  const sweep = useSweepSurplusAction({ jar: d, jarsMap, month });
   const ledgerOverlays = useJarLedgerOverlays({
     jar: d,
     month,
@@ -283,6 +134,7 @@ export function JarDetailPanel({
                 {meta}
               </UiText>
             </View>
+            {sweep.pill}
           </View>
 
           <JarDetailContent
@@ -310,6 +162,7 @@ export function JarDetailPanel({
         onClose={() => setAssignCat(null)}
       />
       {ledgerOverlays.nodes}
+      {sweep.sheet}
     </>
   );
 }
@@ -335,6 +188,7 @@ export function JarDetailScreen() {
   const closeGoal = useCloseGoalAction(close);
   const [assignCat, setAssignCat] = useState<Category | null>(null);
   const d = q.data;
+  const sweep = useSweepSurplusAction({ jar: d, jarsMap, month });
   const ledgerOverlays = useJarLedgerOverlays({
     jar: d,
     month,
@@ -388,6 +242,7 @@ export function JarDetailScreen() {
                 {jarDetailSubtitle(d)}
               </UiText>
             </View>
+            {sweep.pill}
           </>
         ) : (
           <View
@@ -450,6 +305,7 @@ export function JarDetailScreen() {
         />
       ) : null}
       {ledgerOverlays.nodes}
+      {sweep.sheet}
     </PageTransition>
   );
 }

@@ -24,6 +24,7 @@ const RECURRING: JarRecord = {
   feedMonthly: 1_000_000,
   renewMonths: 12,
   cycleStart: "2026-01-01",
+  monthlyLimit: null,
   status: "active",
   sortOrder: 0,
   updatedAt: U,
@@ -83,5 +84,31 @@ describe("jar codec: mục tiêu định kỳ (ADR 25)", () => {
       cycleStart: null,
     };
     expect(decodeJarRow(encodeJarRow(spend)).kind).toBe("malformed");
+  });
+
+  it("mã hoá/giải mã monthly_limit trên hũ spend và từ chối giá trị sai", () => {
+    const spend: JarRecord = {
+      ...RECURRING,
+      kind: "spend",
+      parentId: null,
+      target: null,
+      deadline: null,
+      feedMonthly: null,
+      renewMonths: null,
+      cycleStart: null,
+      monthlyLimit: 4_000_000,
+    };
+    const row = encodeJarRow(spend);
+    expect(decodeJarRow(row)).toEqual({ kind: "ok", record: spend });
+    expect(jarContentEqual(spend, { ...spend, monthlyLimit: 5_000_000 })).toBe(
+      false,
+    );
+    expect(decodeJarRow(encodeJarRow({ ...spend, monthlyLimit: 0 })).kind).toBe(
+      "malformed",
+    );
+    expect(
+      decodeJarRow(encodeJarRow({ ...RECURRING, monthlyLimit: 2_000_000 }))
+        .kind,
+    ).toBe("malformed");
   });
 });

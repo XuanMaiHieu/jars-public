@@ -8,6 +8,7 @@ import {
   extractGoalSpendsFromAgg,
   loadGoalSkipsByJar,
 } from "./goal-cycle-queries";
+import { attachSpendJarMonthlyLimits } from "./monthly-limit-queries";
 import type { JarRow, Reader } from "./shared";
 
 /**
@@ -23,10 +24,20 @@ export function attachJarPlans(
   openJarById: ReadonlyMap<string, JarRow>,
   viewById: ReadonlyMap<string, JarView>,
   allocateMonthPosByJar: ReadonlyMap<string, number>,
+  month: string,
   untilVn: string,
 ): void {
   const todayVn = untilVn.slice(0, 10);
   attachSpendJarBills(r, openJars, viewById, catToJar, liveJarIds, todayVn);
+  attachSpendJarMonthlyLimits(
+    r,
+    openJars,
+    viewById,
+    catToJar,
+    liveJarIds,
+    month,
+    untilVn,
+  );
 
   const goalJars = openJars.filter(
     (j) => j.kind === "goal" && j.target !== null && j.deadline !== null,

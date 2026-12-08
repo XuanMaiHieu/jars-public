@@ -84,22 +84,33 @@ export function buildSpendJarCardModel(
   allTopJars: readonly JarView[],
 ): SpendJarCardModel {
   const isNegative = jar.balance < 0;
-  const ratio =
-    jar.monthIn > 0 ? jar.monthSpent / jar.monthIn : jar.monthSpent > 0 ? 1 : 0;
+  const limit = jar.monthlyLimitStatus ?? null;
+  const ratio = limit
+    ? limit.pct / 100
+    : jar.monthIn > 0
+      ? jar.monthSpent / jar.monthIn
+      : jar.monthSpent > 0
+        ? 1
+        : 0;
   const barPct = Math.min(100, Math.max(0, ratio * 100));
   const donor = isNegative ? pickDonorJar(jar.id, allTopJars) : null;
   const spentText = jar.monthSpent > 0 ? shortVnd(jar.monthSpent) : "0";
+  const monthSubline = limit
+    ? limit.remaining >= 0
+      ? `Tháng này còn ${shortVnd(limit.remaining)} / ${shortVnd(limit.limit)}`
+      : `Vượt giới hạn +${shortVnd(Math.abs(limit.remaining))}`
+    : `Tháng này: nạp ${shortVnd(jar.monthIn)} · chi ${spentText}`;
   const billsCardLine = jar.bills
-    ? billsSummaryDisplay(jar.bills).cardLine
+    ? billsSummaryDisplay(jar.bills, limit !== null).cardLine
     : null;
   return {
     jar,
     balanceText: vnd(jar.balance),
-    monthSubline: `Tháng này: nạp ${shortVnd(jar.monthIn)} · chi ${spentText}`,
+    monthSubline,
     billsCardLine,
     barPct,
     isNegative,
-    isHighRatio: !isNegative && ratio > 0.85,
+    isHighRatio: !isNegative && (limit ? limit.status !== "ok" : ratio > 0.85),
     donor,
     children: jar.children.map((goal) =>
       buildGoalCardModel(goal, undefined, jar.name, {
@@ -107,7 +118,7 @@ export function buildSpendJarCardModel(
         color: jar.color,
       }),
     ),
-    ariaLabel: `${jar.name}${isNegative ? `: âm ${vnd(Math.abs(jar.balance))}` : `: còn ${vnd(jar.balance)}`} đồng. Tháng này nạp ${vnd(jar.monthIn)}, chi ${vnd(jar.monthSpent)}`,
+    ariaLabel: `${jar.name}${isNegative ? `: âm ${vnd(Math.abs(jar.balance))}` : `: còn ${vnd(jar.balance)}`} đồng. ${monthSubline}`,
   };
 }
 

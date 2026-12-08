@@ -262,7 +262,7 @@ describe("jars-logic", () => {
     ).toBe("Tháng này: nạp 5.000.000 · mượn·nợ −200.000 · đầu tư −14.050.000");
   });
 
-  it("hiện dòng Còn tiêu được · giữ … cho N khoản khi hũ có khoản cố định", () => {
+  it("hiện dòng Ngoài cố định · giữ … cho N khoản khi hũ có khoản cố định", () => {
     const withBills = jar({
       balance: 2_940_000,
       bills: {
@@ -305,8 +305,71 @@ describe("jars-logic", () => {
       },
     });
     expect(buildSpendJarCardModel(withBills, [withBills]).billsCardLine).toBe(
-      "Còn tiêu được 1,86tr · giữ 1,08tr cho 1 khoản",
+      "Ngoài cố định 1,86tr · giữ 1,08tr cho 1 khoản",
     );
     expect(buildSpendJarCardModel(jar(), [jar()]).billsCardLine).toBeNull();
+  });
+
+  it("hiện số còn theo giới hạn tháng và tách riêng dòng giữ cố định khi hũ có monthlyLimitStatus", () => {
+    const limited = jar({
+      monthlyLimit: 4_000_000,
+      monthlyLimitStatus: {
+        month: "2026-12",
+        limit: 4_000_000,
+        spent: 1_200_000,
+        billExcluded: 0,
+        billOverpay: 0,
+        remaining: 2_800_000,
+        freeBalance: 5_000_000,
+        spendableNow: 2_800_000,
+        pct: 30,
+        daysLeft: 20,
+        perDay: 140_000,
+        status: "ok",
+      },
+      bills: {
+        month: "2026-12",
+        reserved: 3_200_000,
+        available: 5_000_000,
+        items: [
+          {
+            bill: {
+              id: "b1",
+              jarId: "j1",
+              name: "Tiền nhà",
+              amount: 3_200_000,
+              dueDay: 5,
+              categoryId: null,
+              startMonth: "2026-01",
+              endMonth: null,
+              sortOrder: 0,
+              updatedAt: "2026-12-01T00:00:00Z",
+              deletedAt: null,
+              origin: "web",
+            },
+            month: "2026-12",
+            isPreviousMonth: false,
+            dueDate: "2026-12-05",
+            paidAmount: 0,
+            paidCount: 0,
+            lastPaidDate: null,
+            invalidMarkCount: 0,
+            skipped: false,
+            remaining: 3_200_000,
+            status: {
+              kind: "upcoming",
+              dueDate: "2026-12-05",
+              daysUntilDue: 5,
+            },
+            marks: [],
+          },
+        ],
+      },
+    });
+    const m = buildSpendJarCardModel(limited, [limited]);
+    expect(m.monthSubline).toBe("Tháng này còn 2,8tr / 4tr");
+    expect(m.billsCardLine).toBe("Giữ 3,2tr cho 1 khoản cố định");
+    expect(m.barPct).toBe(30);
+    expect(m.isHighRatio).toBe(false);
   });
 });

@@ -268,6 +268,7 @@ type JarShape = {
   feedMonthly?: number | null;
   renewMonths?: number | null;
   cycleStart?: string | null;
+  monthlyLimit?: number | null;
 };
 /**
  * Cross-field rules shared by create and (merged) update (PRD-04 v2 §4.6):
@@ -298,6 +299,8 @@ export function jarShapeIssues(j: JarShape): string[] {
     )
       issues.push("Chỉ hũ mục tiêu mới có mục tiêu, hạn và tỉ lệ nhận");
   }
+  if (j.kind !== undefined && j.kind !== "spend" && j.monthlyLimit != null)
+    issues.push("Chỉ hũ chi tiêu mới đặt được giới hạn chi tháng");
   if (j.deadline && j.startDate && j.deadline < j.startDate)
     issues.push("Hạn phải sau ngày bắt đầu");
   if (j.cycleStart && j.startDate && j.cycleStart < j.startDate)
@@ -322,6 +325,8 @@ export const jarInputSchema = z
     feedMonthly: amountSchema.nullish().transform((v) => v ?? null),
     /** Goals only: recurring every N months (PRD-08 §2.2); null = once. */
     renewMonths: renewMonthsSchema.nullish().transform((v) => v ?? null),
+    /** Spend jars only: optional monthly spending limit (ADR 27). */
+    monthlyLimit: amountSchema.nullish().transform((v) => v ?? null),
     sortOrder: z.number().int().min(0).optional(),
   })
   .superRefine((j, ctx) => {
@@ -347,6 +352,7 @@ export const jarPatchSchema = z.object({
   feedBps: bpsSchema.nullish(),
   feedMonthly: amountSchema.nullish(),
   renewMonths: renewMonthsSchema.nullish(),
+  monthlyLimit: amountSchema.nullish(),
   status: jarStatusSchema.optional(),
 });
 /**

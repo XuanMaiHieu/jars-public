@@ -46,13 +46,8 @@ export function createJar(
   const data = parseOrThrow(jarInputSchema, input);
   return runTx(db, (tx) => {
     if (data.kind === "goal") {
-      if (data.parentId !== null) {
-        assertEligibleParent(tx, data.parentId);
-      }
-      assertGoalLimits(tx, {
-        parentId: data.parentId,
-        feedBps: data.feedBps,
-      });
+      if (data.parentId !== null) assertEligibleParent(tx, data.parentId);
+      assertGoalLimits(tx, { parentId: data.parentId, feedBps: data.feedBps });
     }
     let sortOrder = data.sortOrder;
     if (sortOrder === undefined) {
@@ -79,6 +74,7 @@ export function createJar(
         feedMonthly: data.feedMonthly,
         renewMonths: data.renewMonths,
         cycleStart: null,
+        monthlyLimit: data.monthlyLimit,
         status: "active",
         sortOrder,
         updatedAt: ctx.now(),
@@ -115,6 +111,8 @@ export function updateJar(
       renewMonths:
         data.renewMonths === undefined ? cur.renewMonths : data.renewMonths,
       cycleStart: cur.cycleStart ?? null,
+      monthlyLimit:
+        data.monthlyLimit === undefined ? cur.monthlyLimit : data.monthlyLimit,
       status: data.status ?? cur.status,
     };
 
@@ -134,11 +132,8 @@ export function updateJar(
     }
 
     const issues = jarShapeIssues(merged);
-    if (issues.length > 0) {
-      throw new JarsError("VALIDATION", issues.join("; "), {
-        details: issues,
-      });
-    }
+    if (issues.length > 0)
+      throw new JarsError("VALIDATION", issues.join("; "), { details: issues });
     if (cur.kind !== "goal" && merged.status !== "active") {
       throw new JarsError(
         "VALIDATION",
@@ -153,9 +148,8 @@ export function updateJar(
           "Hũ mục tiêu không thể là mẹ của chính nó",
         );
       }
-      if (data.parentId !== undefined && data.parentId !== null) {
+      if (data.parentId !== undefined && data.parentId !== null)
         assertEligibleParent(tx, data.parentId);
-      }
       if (merged.status !== "closed") {
         // Chỉ kiểm Σ feed_bps khi thay đổi làm tăng phần % đang nhận của hũ mẹ.
         const bpsIncreased =
@@ -222,6 +216,7 @@ export function updateJar(
         feedMonthly: merged.feedMonthly,
         renewMonths: merged.renewMonths,
         cycleStart: merged.cycleStart,
+        monthlyLimit: merged.monthlyLimit,
         status: merged.status,
         updatedAt: stamp,
         origin: ctx.origin,

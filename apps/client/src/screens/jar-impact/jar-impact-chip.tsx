@@ -103,6 +103,17 @@ export function JarImpactChip({
         <UiIcon name="expand_more" size={18} color="tx3" />
       </Pressable>
 
+      {chip.limitLine ? (
+        <UiText
+          size={12}
+          weight={600}
+          color={chip.isOverLimitAfter ? "warn" : "tx3"}
+          align="center"
+        >
+          {chip.limitLine}
+        </UiText>
+      ) : null}
+
       {chip.showNegNote ? (
         <UiText size={12} weight={600} color="tx3" align="center">
           Vẫn lưu bình thường — bù sau từ hũ khác cũng được.

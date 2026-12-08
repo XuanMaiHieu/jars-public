@@ -1,6 +1,9 @@
 import type { JarsOverview, JarView } from "@jars/core";
 import { describe, expect, it } from "vitest";
-import { buildMonthJarStrip } from "./month-jar-logic";
+import {
+  buildMonthJarStrip,
+  buildMonthLimitSummaryLine,
+} from "./month-jar-logic";
 
 function jar(id: string, name: string, over: Partial<JarView> = {}): JarView {
   return {
@@ -102,5 +105,66 @@ describe("month-jar-logic", () => {
     };
     const model = buildMonthJarStrip(overview, "#F5B83D");
     expect(model?.growth?.showMonthIn).toBe(false);
+  });
+
+  it("tổng hợp 1 dòng giới hạn tháng và tô thanh theo monthlyLimitStatus khi hũ có giới hạn", () => {
+    const sum = buildMonthLimitSummaryLine({
+      month: "2026-12",
+      jarCount: 1,
+      totalLimit: 4_000_000,
+      totalSpent: 1_200_000,
+      totalRemaining: 2_800_000,
+      pct: 30,
+      status: "ok",
+    });
+    expect(sum).toEqual({
+      text: "Giới hạn tháng 12 · còn 2,8tr / 4tr",
+      over: false,
+    });
+
+    const overOverview: JarsOverview = {
+      month: "2026-12",
+      balance: 10_000_000,
+      unallocated: 0,
+      jars: [
+        jar("ty", "Thiết yếu", {
+          monthlyLimit: 4_000_000,
+          monthlyLimitStatus: {
+            month: "2026-12",
+            limit: 4_000_000,
+            spent: 4_300_000,
+            billExcluded: 0,
+            billOverpay: 0,
+            remaining: -300_000,
+            freeBalance: 5_000_000,
+            spendableNow: -300_000,
+            pct: 107.5,
+            daysLeft: 5,
+            perDay: 0,
+            status: "over",
+          },
+        }),
+      ],
+      uncategorizedSpend: { amount: 0, count: 0, categories: [] },
+      pendingIncome: 0,
+      monthlyLimitSummary: {
+        month: "2026-12",
+        jarCount: 1,
+        totalLimit: 4_000_000,
+        totalSpent: 4_300_000,
+        totalRemaining: -300_000,
+        pct: 107.5,
+        status: "over",
+      },
+    };
+    const m = buildMonthJarStrip(overOverview, "#22C55E");
+    expect(m?.limitSummaryLine).toBe("Vượt giới hạn tháng 12 +0,3tr");
+    expect(m?.limitSummaryOver).toBe(true);
+    expect(m?.rows[0]).toMatchObject({
+      limitCaption: "vượt 0,3tr",
+      limitOver: true,
+      barColor: "warn",
+      barPct: 100,
+    });
   });
 });

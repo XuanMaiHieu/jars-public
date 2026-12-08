@@ -1,6 +1,6 @@
 import { cycleDeadline, type JarView } from "@jars/core";
 import { goalSpendChip } from "../jars/jar-goal-cycle-logic";
-import { vnd } from "../jars/jar-shared";
+import { shortVnd, vnd } from "../jars/jar-shared";
 
 export interface OriginalTxJarRef {
   id: string;
@@ -20,6 +20,7 @@ export interface ComputeJarImpactParams {
   categoryType: "income" | "expense";
   amount: number;
   original?: OriginalTxJarRef | undefined;
+  excludeMonthlyLimit?: boolean | undefined;
 }
 
 export interface JarImpactModel {
@@ -37,6 +38,8 @@ export interface JarImpactModel {
   chipNowText: string;
   afterText: string;
   goalChipText: string | null;
+  limitLine?: string | null;
+  isOverLimitAfter?: boolean;
   showNegNote: boolean;
   ariaLabel: string;
 }
@@ -138,6 +141,7 @@ export function computeJarImpact(
   const chipNowText = `còn ${vnd(before)}`;
   const afterText = `còn ${vnd(after)}`;
   const goalChipText = isClosed ? null : resolveGoalChipText(jar);
+  const limitInfo = resolveMonthlyLimitImpact(jar, params, deducts);
 
   return {
     jarId: jar.id,
@@ -154,10 +158,49 @@ export function computeJarImpact(
     chipNowText,
     afterText,
     goalChipText,
+    limitLine: limitInfo.limitLine,
+    isOverLimitAfter: limitInfo.isOverLimitAfter,
     showNegNote: !isClosed && isNegativeAfter && hasAfter,
     ariaLabel: isClosed
       ? `Mục tiêu ${jar.name} (đã đóng). Bấm để chuyển sang hũ khác`
       : `${goalChipText ?? `Hũ ${jar.name}`} ${chipNowText} đồng${hasAfter ? `, sau giao dịch này ${afterText}` : ""}. Bấm để tính vào hũ khác`,
+  };
+}
+
+function resolveMonthlyLimitImpact(
+  jar: JarView,
+  params: ComputeJarImpactParams,
+  deducts: number,
+): { limitLine: string | null; isOverLimitAfter: boolean } {
+  const lim = jar.monthlyLimitStatus;
+  if (
+    jar.kind !== "spend" ||
+    !lim ||
+    params.excludeMonthlyLimit ||
+    params.occurredAt.slice(0, 7) !== lim.month
+  ) {
+    return { limitLine: null, isOverLimitAfter: false };
+  }
+  const limitBefore = lim.remaining;
+  const limitAfter = limitBefore - deducts;
+  const monthNum = Number(lim.month.slice(5));
+  const beforeStr =
+    limitBefore >= 0
+      ? `còn ${shortVnd(limitBefore)}`
+      : `vượt ${shortVnd(Math.abs(limitBefore))}`;
+  if (deducts <= 0) {
+    return {
+      limitLine: `Giới hạn tháng ${monthNum} ${beforeStr}`,
+      isOverLimitAfter: limitBefore < 0,
+    };
+  }
+  const afterStr =
+    limitAfter >= 0
+      ? `còn ${shortVnd(limitAfter)}`
+      : `vượt ${shortVnd(Math.abs(limitAfter))}`;
+  return {
+    limitLine: `Giới hạn tháng ${monthNum} ${beforeStr} → ${afterStr}`,
+    isOverLimitAfter: limitAfter < 0,
   };
 }
 

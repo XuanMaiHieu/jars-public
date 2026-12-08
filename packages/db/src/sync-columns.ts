@@ -141,6 +141,7 @@ export const JAR_SYNC_COLUMNS = [
   "feed_monthly",
   "renew_months",
   "cycle_start",
+  "monthly_limit",
 ] as const satisfies readonly SqlColumnName<typeof jars>[];
 
 /** Machine-read columns of the Sheet `jar_categories` tab (ADR 20). */

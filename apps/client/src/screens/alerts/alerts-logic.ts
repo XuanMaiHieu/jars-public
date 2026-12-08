@@ -6,44 +6,11 @@ import {
 } from "@jars/core";
 import { dm, tint, vnd } from "../jars/jar-shared";
 import { pickDonorJar } from "../jars/jars-logic";
+import type { SnoozeMap } from "./alert-snooze";
+import type { AlertItem, AlertKind, AlertTarget } from "./alert-types";
+import { jarMonthlyLimitAlert } from "./jar-monthly-limit-alert";
 
-export type AlertKind = "over" | "warn" | "due";
-
-export interface AlertTarget {
-  pathname: string;
-  params?: Record<string, string> | undefined;
-}
-
-export interface AlertItem {
-  key: string;
-  kind: AlertKind;
-  source: "jar" | "loan";
-  tone: "err" | "warn";
-  tag: string;
-  tagIcon: string;
-  name: string;
-  icon: string;
-  color: string | null;
-  period: string;
-  bigNum: string;
-  bigText: string;
-  short: string;
-  sub: string;
-  hint: string;
-  hasBar: boolean;
-  barPct: number;
-  spent: string;
-  limit: string;
-  act: string;
-  actTarget: AlertTarget;
-  linkLabel: string;
-  linkTarget: AlertTarget;
-  snoozeLabel: string;
-  snoozeUntil: string;
-  sortDate: string;
-  jarId?: string | undefined;
-  loanId?: string | undefined;
-}
+export type { AlertItem, AlertKind, AlertTarget } from "./alert-types";
 
 export const KIND_ORDER: Record<AlertKind, number> = {
   over: 0,
@@ -304,6 +271,8 @@ export function collectAlerts(input: {
   for (const j of input.jars) {
     const a = jarAlert(j, input.jars, input.today);
     if (a) items.push(a);
+    const lim = jarMonthlyLimitAlert(j, input.today);
+    if (lim) items.push(lim);
     for (const child of j.children) {
       const ca = goalLateAlert(child, input.today);
       if (ca) items.push(ca);
@@ -324,46 +293,14 @@ export function collectAlerts(input: {
   return sortAlerts(items);
 }
 
-export type SnoozeMap = Record<string, string>;
-
-export function isSnoozed(map: SnoozeMap, key: string, today: string): boolean {
-  const until = map[key];
-  return until !== undefined && until >= today;
-}
-
-export function splitVisible(
-  items: readonly AlertItem[],
-  map: SnoozeMap,
-  today: string,
-): { visible: AlertItem[]; hidden: AlertItem[] } {
-  const visible: AlertItem[] = [];
-  const hidden: AlertItem[] = [];
-  for (const it of items) {
-    (isSnoozed(map, it.key, today) ? hidden : visible).push(it);
-  }
-  return { visible, hidden };
-}
-
-export function snooze(map: SnoozeMap, item: AlertItem): SnoozeMap {
-  return { ...map, [item.key]: item.snoozeUntil };
-}
-
-export function unsnooze(
-  map: SnoozeMap,
-  items: readonly AlertItem[],
-): SnoozeMap {
-  const next = { ...map };
-  for (const it of items) delete next[it.key];
-  return next;
-}
-
-export function pruneSnoozed(map: SnoozeMap, today: string): SnoozeMap {
-  const out: SnoozeMap = {};
-  for (const [k, until] of Object.entries(map)) {
-    if (until >= today) out[k] = until;
-  }
-  return out;
-}
+export {
+  isSnoozed,
+  pruneSnoozed,
+  type SnoozeMap,
+  snooze,
+  splitVisible,
+  unsnooze,
+} from "./alert-snooze";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 

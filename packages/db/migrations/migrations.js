@@ -9,6 +9,7 @@ import m0004 from './0004_investments.sql';
 import m0005 from './0005_silent_maximus.sql';
 import m0006 from './0006_flaky_thunderball.sql';
 import m0007 from './0007_lean_silver_samurai.sql';
+import m0008 from './0008_special_yellowjacket.sql';
 
   export default {
     journal,
@@ -20,7 +21,8 @@ m0003,
 m0004,
 m0005,
 m0006,
-m0007
+m0007,
+m0008
     }
   }
   

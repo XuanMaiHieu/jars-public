@@ -1,15 +1,9 @@
 import { isGoalParentEligible, type JarDetail } from "@jars/core";
-import {
-  LineChart,
-  Pressable,
-  UiIcon,
-  UiText,
-  useJarsUi,
-} from "@jars/ui/components";
-import { useState } from "react";
+import { Pressable, UiIcon, UiText, useJarsUi } from "@jars/ui/components";
 import { View } from "react-native";
 import type { GrowthInvestSummary } from "./growth-invest-logic";
 import { JarBillsReserveTiles } from "./jar-bills-reserve-tiles";
+import { JarMonthlyLimitBlock } from "./jar-monthly-limit-block";
 import {
   bpsToPercentText,
   heroJarAmountSize,
@@ -22,6 +16,7 @@ import { SavingJarSubSummary } from "./saving-invest-summary";
 export { JarChildGoalsSection } from "./jar-child-goals-section";
 export { JarCategoriesCard, JarLedgerSection } from "./jar-detail-ledger";
 export { JarDetailSkeleton } from "./jar-detail-skeleton";
+export { JarHistoryChart } from "./jar-history-chart";
 export { useCloseGoalAction } from "./use-close-goal-action";
 
 export function JarSummaryCard({
@@ -54,12 +49,17 @@ export function JarSummaryCard({
     d.history.length >= 2 ? (d.history[d.history.length - 2]?.balance ?? 0) : 0;
   const balanceText = vnd(d.balance);
   const balanceSize = heroJarAmountSize(balanceText, 34);
+  const hasCurrentBills =
+    d.kind === "spend" &&
+    Boolean(d.bills?.items.some((item) => !item.isPreviousMonth));
   const heroLabel =
     d.kind === "saving"
       ? investSummary
         ? "Tiền mặt trong hũ"
         : "Đang có"
-      : "Còn trong hũ";
+      : hasCurrentBills
+        ? "Tổng trong hũ"
+        : "Còn trong hũ";
 
   return (
     <View
@@ -96,7 +96,12 @@ export function JarSummaryCard({
           </UiText>
         </View>
       </View>
-      {d.kind === "spend" ? <JarBillsReserveTiles bills={d.bills} /> : null}
+      {d.kind === "spend" ? (
+        <>
+          <JarBillsReserveTiles bills={d.bills} />
+          <JarMonthlyLimitBlock status={d.monthlyLimitStatus} />
+        </>
+      ) : null}
       {d.kind === "goal" && d.progress ? (
         <View style={{ gap: 6 }}>
           <View
@@ -259,73 +264,5 @@ function ActionTile({
         {label}
       </UiText>
     </Pressable>
-  );
-}
-
-export function JarHistoryChart({
-  d,
-  compact = false,
-}: {
-  d: JarDetail;
-  compact?: boolean;
-}) {
-  const { palette } = useJarsUi();
-  const visual = resolveJarVisual(d, palette.acc);
-  const items = compact ? d.history.slice(-6) : d.history;
-  const [selectedIdx, setSelectedIdx] = useState(Math.max(0, items.length - 1));
-  const safeIdx = Math.min(selectedIdx, Math.max(0, items.length - 1));
-  const picked = items[safeIdx];
-
-  return (
-    <View
-      style={{
-        padding: 14,
-        borderRadius: 22,
-        backgroundColor: palette.s1,
-        borderWidth: 1,
-        borderColor: palette.bd,
-        gap: 8,
-      }}
-    >
-      <View
-        style={{
-          flexDirection: "row",
-          flexWrap: "wrap",
-          justifyContent: "space-between",
-          alignItems: "baseline",
-          gap: 6,
-        }}
-      >
-        <UiText size={15} weight={700}>
-          Số dư theo thời gian
-        </UiText>
-        <UiText size={12} weight={700} color="tx3">
-          {picked
-            ? `T${Number(picked.month.slice(5, 7))}/${picked.month.slice(2, 4)}: ${vnd(picked.balance)}`
-            : ""}
-        </UiText>
-      </View>
-
-      <LineChart
-        height={compact ? 120 : 150}
-        selectedIndex={safeIdx}
-        onSelect={setSelectedIdx}
-        xLabels={items.map((h, i) =>
-          i % (compact ? 1 : 2) === 0 || i === items.length - 1
-            ? `T${Number(h.month.slice(5, 7))}`
-            : null,
-        )}
-        columnLabels={items.map(
-          (h) => `Tháng ${Number(h.month.slice(5, 7))}: ${vnd(h.balance)}`,
-        )}
-        series={[
-          {
-            values: items.map((h) => Math.max(0, h.balance)),
-            color: visual.color,
-            area: true,
-          },
-        ]}
-      />
-    </View>
   );
 }

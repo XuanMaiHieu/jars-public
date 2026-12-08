@@ -321,6 +321,7 @@ export const jars = sqliteTable(
     feedMonthly: integer("feed_monthly"),
     renewMonths: integer("renew_months"),
     cycleStart: text("cycle_start"),
+    monthlyLimit: integer("monthly_limit"),
     status: text("status", { enum: JAR_STATUSES }).notNull().default("active"),
     sortOrder: integer("sort_order").notNull().default(0),
     updatedAt: text("updated_at").notNull(),
@@ -346,6 +347,10 @@ export const jars = sqliteTable(
     check(
       "jars_renew_months_check",
       sql`${t.renewMonths} IS NULL OR (typeof(${t.renewMonths}) = 'integer' AND ${t.renewMonths} BETWEEN 1 AND 36)`,
+    ),
+    check(
+      "jars_monthly_limit_check",
+      sql`${t.monthlyLimit} IS NULL OR (typeof(${t.monthlyLimit}) = 'integer' AND ${t.monthlyLimit} > 0)`,
     ),
     check("jars_origin_check", sql`${t.origin} IN (${inList(RECORD_ORIGINS)})`),
   ],

@@ -52,13 +52,6 @@ import {
   RENEW_MONTHS_MAX,
   serializeIncomeRuleLines,
 } from "../domain/schemas";
-import type {
-  IncomeRule,
-  Jar,
-  JarCategory,
-  JarEntry,
-  JarOverride,
-} from "../domain/types";
 import {
   INCOME_RULE_DISPLAY_COLUMNS,
   JAR_CATEGORY_DISPLAY_COLUMNS,
@@ -73,13 +66,22 @@ import {
   Reader,
   type SheetCell,
 } from "./codec-cells";
-import { sameInstant } from "./instant";
 
-export type JarRecord = Jar;
-export type JarCategoryRecord = JarCategory;
-export type JarEntryRecord = JarEntry;
-export type IncomeRuleRecord = IncomeRule;
-export type JarOverrideRecord = JarOverride;
+import type {
+  IncomeRuleRecord,
+  JarCategoryRecord,
+  JarEntryRecord,
+  JarOverrideRecord,
+  JarRecord,
+} from "./jar-content-equal";
+
+export type {
+  IncomeRuleRecord,
+  JarCategoryRecord,
+  JarEntryRecord,
+  JarOverrideRecord,
+  JarRecord,
+};
 
 /** What the jar display columns look up (final state of the cycle). */
 export interface JarDisplayLookup {
@@ -119,95 +121,13 @@ export function incomeRuleCategoriesLabel(
 // ---------------------------------------------------------------------------
 // content equality (timestamps compared as instants)
 
-const sameIds = (a: readonly string[], b: readonly string[]) =>
-  a.length === b.length && a.every((x, i) => x === b[i]);
-
-export function jarContentEqual(a: JarRecord, b: JarRecord): boolean {
-  return (
-    a.id === b.id &&
-    a.name === b.name &&
-    a.icon === b.icon &&
-    a.color === b.color &&
-    a.kind === b.kind &&
-    a.parentId === b.parentId &&
-    a.startDate === b.startDate &&
-    a.target === b.target &&
-    a.deadline === b.deadline &&
-    a.feedBps === b.feedBps &&
-    a.feedMonthly === b.feedMonthly &&
-    (a.renewMonths ?? null) === (b.renewMonths ?? null) &&
-    (a.cycleStart ?? null) === (b.cycleStart ?? null) &&
-    a.status === b.status &&
-    a.sortOrder === b.sortOrder &&
-    a.origin === b.origin &&
-    sameInstant(a.updatedAt, b.updatedAt) &&
-    sameInstant(a.deletedAt, b.deletedAt)
-  );
-}
-
-export function jarCategoryContentEqual(
-  a: JarCategoryRecord,
-  b: JarCategoryRecord,
-): boolean {
-  return (
-    a.id === b.id &&
-    a.categoryId === b.categoryId &&
-    a.jarId === b.jarId &&
-    a.origin === b.origin &&
-    sameInstant(a.updatedAt, b.updatedAt) &&
-    sameInstant(a.deletedAt, b.deletedAt)
-  );
-}
-
-export function jarEntryContentEqual(
-  a: JarEntryRecord,
-  b: JarEntryRecord,
-): boolean {
-  return (
-    a.id === b.id &&
-    a.jarId === b.jarId &&
-    a.kind === b.kind &&
-    a.amount === b.amount &&
-    a.sourceTxId === b.sourceTxId &&
-    a.transferGroup === b.transferGroup &&
-    a.note === b.note &&
-    a.origin === b.origin &&
-    sameInstant(a.occurredAt, b.occurredAt) &&
-    sameInstant(a.updatedAt, b.updatedAt) &&
-    sameInstant(a.deletedAt, b.deletedAt)
-  );
-}
-
-export function incomeRuleContentEqual(
-  a: IncomeRuleRecord,
-  b: IncomeRuleRecord,
-): boolean {
-  return (
-    a.id === b.id &&
-    a.name === b.name &&
-    sameIds(a.categoryIds, b.categoryIds) &&
-    serializeIncomeRuleLines(a.lines) === serializeIncomeRuleLines(b.lines) &&
-    a.autoApply === b.autoApply &&
-    a.sortOrder === b.sortOrder &&
-    a.origin === b.origin &&
-    sameInstant(a.updatedAt, b.updatedAt) &&
-    sameInstant(a.deletedAt, b.deletedAt)
-  );
-}
-
-export function jarOverrideContentEqual(
-  a: JarOverrideRecord,
-  b: JarOverrideRecord,
-): boolean {
-  return (
-    a.id === b.id &&
-    a.transactionId === b.transactionId &&
-    a.jarId === b.jarId &&
-    a.origin === b.origin &&
-    sameInstant(a.updatedAt, b.updatedAt) &&
-    sameInstant(a.deletedAt, b.deletedAt)
-  );
-}
+export {
+  incomeRuleContentEqual,
+  jarCategoryContentEqual,
+  jarContentEqual,
+  jarEntryContentEqual,
+  jarOverrideContentEqual,
+} from "./jar-content-equal";
 
 // ---------------------------------------------------------------------------
 // encode
@@ -230,6 +150,7 @@ export function encodeJarRow(
     feed_monthly: j.feedMonthly ?? null,
     renew_months: j.renewMonths ?? null,
     cycle_start: j.cycleStart ?? null,
+    monthly_limit: j.monthlyLimit ?? null,
     status: j.status,
     sort_order: j.sortOrder,
     updated_at: j.updatedAt,
@@ -403,6 +324,9 @@ export function decodeJarRow(
       `renew_months: must be 1–${RENEW_MONTHS_MAX} (got ${renewMonths})`,
     );
   const cycleStart = r.optionalDate("cycle_start");
+  const monthlyLimit = r.optionalInteger("monthly_limit");
+  if (monthlyLimit !== null && monthlyLimit <= 0)
+    r.errors.push(`monthly_limit: must be > 0 (got ${monthlyLimit})`);
   const status = r.oneOf("status", JAR_STATUSES);
   const sortOrder = r.integer("sort_order", 0) ?? 0;
   if (sortOrder < 0) r.errors.push("sort_order: negative");
@@ -420,9 +344,9 @@ export function decodeJarRow(
       feedMonthly,
       renewMonths,
       cycleStart,
-    })) {
+      monthlyLimit,
+    }))
       r.errors.push(`shape: ${issue}`);
-    }
   }
   const bad = r.malformed("id");
   if (bad !== null || !name.success) {
@@ -444,6 +368,7 @@ export function decodeJarRow(
       feedMonthly,
       renewMonths,
       cycleStart,
+      monthlyLimit,
       status,
       sortOrder,
       updatedAt,

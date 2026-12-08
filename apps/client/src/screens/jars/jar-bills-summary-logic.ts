@@ -46,7 +46,10 @@ const ORDER: Record<JarBillItemView["status"]["kind"], number> = {
   skipped: 4,
 };
 
-export function billsSummaryDisplay(view: JarBillsView): BillsSummaryDisplay {
+export function billsSummaryDisplay(
+  view: JarBillsView,
+  hasMonthlyLimit = false,
+): BillsSummaryDisplay {
   const currentItems = view.items
     .filter((item) => !item.isPreviousMonth)
     .sort(compareBill);
@@ -54,19 +57,24 @@ export function billsSummaryDisplay(view: JarBillsView): BillsSummaryDisplay {
     .filter((item) => item.isPreviousMonth)
     .sort(compareBill);
   const count = currentItems.filter((item) => item.remaining > 0).length;
+  const cardLine =
+    currentItems.length === 0
+      ? null
+      : hasMonthlyLimit
+        ? count > 0
+          ? `Giữ ${shortVnd(view.reserved)} cho ${count} khoản cố định`
+          : "Đã chi đủ khoản cố định"
+        : `Ngoài cố định ${shortVnd(view.available)} · giữ ${shortVnd(view.reserved)} cho ${count} khoản`;
   return {
-    cardLine:
-      currentItems.length === 0
-        ? null
-        : `Còn tiêu được ${shortVnd(view.available)} · giữ ${shortVnd(view.reserved)} cho ${count} khoản`,
-    balanceLabel: "Còn trong hũ",
-    reservedLabel: "Đang giữ",
+    cardLine,
+    balanceLabel: "Tổng trong hũ",
+    reservedLabel: "Giữ cố định",
     reservedValue: vnd(view.reserved),
-    reservedLine: `Đang giữ ${vnd(view.reserved)}`,
-    availableLabel: "Còn tiêu được",
+    reservedLine: `Giữ cố định ${vnd(view.reserved)}`,
+    availableLabel: "Ngoài cố định",
     availableValue: vnd(view.available),
     availableNegative: view.available < 0,
-    availableLine: `Còn tiêu được ${vnd(view.available)}`,
+    availableLine: `Ngoài cố định ${vnd(view.available)}`,
     currentItems,
     previousItems,
   };
