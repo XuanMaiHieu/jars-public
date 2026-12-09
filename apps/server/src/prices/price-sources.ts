@@ -1,7 +1,12 @@
 import type { Product, Provider } from "./types";
 
 export type PricePair = Readonly<{ provider: Provider; product: Product }>;
-export type PriceSource = "phuquy-html" | "pnj" | "btmc";
+export type PriceSource =
+  | "phuquy-html"
+  | "phuquy-silver-html"
+  | "pnj"
+  | "ancarat-silver-html"
+  | "btmc";
 
 const goldProducts = ["ring", "sjc"] as const satisfies readonly Product[];
 const silverProducts = [
@@ -16,9 +21,12 @@ export const isSilverProduct = (product: Product): boolean =>
 const pairs = (provider: Provider, products: readonly Product[]): PricePair[] =>
   products.map((product) => ({ provider, product }));
 
+// Nguồn trực tiếp đứng trước `btmc` để ưu tiên giá chính chủ và chỉ fallback về BTMC khi thiếu/lỗi.
 const sourcePairs: Readonly<Record<PriceSource, readonly PricePair[]>> = {
   "phuquy-html": pairs("phuquy", goldProducts),
+  "phuquy-silver-html": pairs("phuquy", silverProducts),
   pnj: pairs("pnj", goldProducts),
+  "ancarat-silver-html": pairs("ancarat", silverProducts),
   btmc: [
     ...pairs("btmc", goldProducts),
     ...pairs("phuquy", silverProducts),
@@ -29,9 +37,16 @@ const sourcePairs: Readonly<Record<PriceSource, readonly PricePair[]>> = {
 
 export function pairsForProviders(providers: readonly Provider[]): PricePair[] {
   const requested = new Set(providers);
-  return Object.values(sourcePairs)
-    .flat()
-    .filter((pair) => requested.has(pair.provider));
+  const seen = new Set<string>();
+  const out: PricePair[] = [];
+  for (const pair of Object.values(sourcePairs).flat()) {
+    if (!requested.has(pair.provider)) continue;
+    const key = pairKey(pair);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(pair);
+  }
+  return out;
 }
 export function pairsForSource(source: PriceSource): readonly PricePair[] {
   return sourcePairs[source];

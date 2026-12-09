@@ -1,9 +1,7 @@
 import { classifyProduct, parsePrice, parseVnSourceTime } from "./parse-utils";
+import { silverPricePerLuong } from "./silver-unit";
 import type { ParsedPrice, Product, Provider } from "./types";
 
-function round(a: bigint, b: bigint, d: bigint): number {
-  return Number((a * b * 2n + d) / (d * 2n));
-}
 function silver(
   name: string,
 ): { provider: Provider; product: Product } | undefined {
@@ -35,14 +33,6 @@ function silver(
             ? "silver_1l"
             : undefined;
   return product ? { provider, product } : undefined;
-}
-function silverPrice(value: number, product: Product): number {
-  if (product === "silver_1l") return value;
-  if (product === "silver_5l") return round(BigInt(value), 1n, 5n);
-  if (product === "silver_10l") return round(BigInt(value), 1n, 10n);
-  return product === "silver_500g"
-    ? round(BigInt(value), 3n, 40n)
-    : round(BigInt(value), 3n, 80n);
 }
 
 export function parseBtmc(input: string): ParsedPrice[] {
@@ -96,11 +86,11 @@ export function parseBtmc(input: string): ParsedPrice[] {
       buy:
         rawBuy === undefined || !silverInfo
           ? rawBuy
-          : silverPrice(rawBuy, silverInfo.product),
+          : silverPricePerLuong(rawBuy, silverInfo.product),
       sell:
         rawSell === undefined || !silverInfo
           ? rawSell
-          : silverPrice(rawSell, silverInfo.product),
+          : silverPricePerLuong(rawSell, silverInfo.product),
       sourceTime,
       timestamp: Date.parse(sourceTime),
     };

@@ -68,7 +68,7 @@ describe("price service", () => {
       fetcher: { getQuotes },
     });
     await service.status();
-    expect(calls).toEqual([{ providers: ["phuquy", "pnj"] }]);
+    expect(calls).toEqual([{ providers: ["phuquy", "pnj", "ancarat"] }]);
   });
 
   it("also requests BTMC when its API key is configured, even without holdings", async () => {
@@ -103,9 +103,11 @@ describe("price service", () => {
         text: async () =>
           url.includes("api.btmc.vn")
             ? fixture("btmc-silver-2026-12-01.json")
-            : fixture(
-                url.includes("pnj.io") ? "pnj.json" : "phuquy-current.html",
-              ),
+            : url.includes("pnj.io")
+              ? fixture("pnj.json")
+              : url.includes("phuquygroup.vn/giavang")
+                ? fixture("phuquy-current.html")
+                : "",
       }),
       now: () => new Date("2026-12-01T05:00:00Z"),
       btmcApiKey: "test-key",

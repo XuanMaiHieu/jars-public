@@ -1,5 +1,7 @@
+import { parseAncaratSilver } from "./ancarat-silver";
 import { parseBtmc } from "./btmc";
 import { parsePhuQuy } from "./phuquy";
+import { parsePhuQuySilver } from "./phuquy-silver";
 import { parsePnj } from "./pnj";
 import {
   isSilverProduct,
@@ -20,9 +22,14 @@ import type {
 } from "./types";
 import { validateQuote } from "./validate";
 
-export const PRICE_URLS: Record<"phuquy" | "pnj", string> = {
+export const PRICE_URLS: Record<
+  "phuquy" | "phuquySilver" | "pnj" | "ancaratSilver",
+  string
+> = {
   phuquy: "https://phuquygroup.vn/giavang",
+  phuquySilver: "https://giabac.phuquygroup.vn/",
   pnj: "https://edge-api.pnj.io/ecom-frontend/v1/get-gold-price?zone=00",
+  ancaratSilver: "https://giabac.ancarat.com/bac",
 };
 export const btmcUrl = (key: string): string =>
   `https://api.btmc.vn/api/BTMCAPI/getpricebtmc?key=${encodeURIComponent(key)}`;
@@ -62,7 +69,9 @@ function vnDate(date: Date): string {
 }
 function parser(source: PriceSource, body: string): ParsedPrice[] {
   if (source === "phuquy-html") return parsePhuQuy(body).items;
+  if (source === "phuquy-silver-html") return parsePhuQuySilver(body);
   if (source === "pnj") return parsePnj(body);
+  if (source === "ancarat-silver-html") return parseAncaratSilver(body);
   return parseBtmc(body);
 }
 function shortError(error: unknown): string {
@@ -74,6 +83,8 @@ function shortError(error: unknown): string {
 }
 function sourceUrl(source: PriceSource, key: string | undefined): string {
   if (source === "btmc") return btmcUrl(key ?? "");
+  if (source === "phuquy-silver-html") return PRICE_URLS.phuquySilver;
+  if (source === "ancarat-silver-html") return PRICE_URLS.ancaratSilver;
   return PRICE_URLS[source === "phuquy-html" ? "phuquy" : "pnj"];
 }
 
@@ -123,11 +134,15 @@ export function createPriceFetcher({
   async function fetchSource(
     source: PriceSource,
     targets: readonly PricePair[],
+    freshInCycle: Set<string>,
   ): Promise<void> {
+    const pending = targets.filter((pair) => !freshInCycle.has(pairKey(pair)));
+    if (pending.length === 0) return;
+
     const at = now();
     const notConfigured = source === "btmc" && !btmcApiKey;
     if (notConfigured) {
-      for (const pair of targets)
+      for (const pair of pending)
         cacheResult(pair, await stale(pair, "chưa cấu hình BTMC"), at);
       log?.(`${source}: chưa cấu hình BTMC`);
       return;
@@ -137,12 +152,12 @@ export function createPriceFetcher({
       rows = await request(source);
     } catch (error) {
       const message = shortError(error);
-      for (const pair of targets)
+      for (const pair of pending)
         cacheResult(pair, await stale(pair, message), at);
       log?.(`${source}: ${message}`);
       return;
     }
-    for (const pair of targets) {
+    for (const pair of pending) {
       try {
         const row = rows.find(
           (item) =>
@@ -174,6 +189,7 @@ export function createPriceFetcher({
         else {
           await store.saveDaily(quote, vnDate(at));
           result = { ...pair, quote };
+          freshInCycle.add(pairKey(pair));
         }
         cache.set(pairKey(pair), { result, cachedAt: at.getTime() });
       } catch (error) {
@@ -202,6 +218,7 @@ export function createPriceFetcher({
     });
     if (due.length) {
       const refresh = async () => {
+        const freshInCycle = new Set<string>();
         for (const source of sourcesForPairs(due)) {
           const targets = due.filter((pair) =>
             pairsForSource(source).some(
@@ -209,8 +226,8 @@ export function createPriceFetcher({
             ),
           );
           // Một response BTMC chứa nhiều cặp; cache tất cả cặp mà source cấp
-          // nhưng chỉ trả các cặp người gọi yêu cầu ở dưới.
-          await fetchSource(source, pairsForSource(source));
+          // nhưng bỏ qua những cặp đã được nguồn trực tiếp ưu tiên lấy thành công.
+          await fetchSource(source, pairsForSource(source), freshInCycle);
           if (options.force)
             for (const pair of targets) {
               const entry = cache.get(pairKey(pair));

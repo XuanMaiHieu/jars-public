@@ -56,10 +56,10 @@ export function createPriceService(options: {
     const active = positions.filter(
       (position) => position.deletedAt === null && position.heldMilli > 0,
     );
-    // Luôn lấy mọi tiệm đã cấu hình để form Mua điền sẵn giá cả khi chưa giữ vàng ở tiệm đó.
+    // Luôn lấy mọi tiệm đã cấu hình để form Mua điền sẵn giá cả khi chưa giữ vàng/bạc ở tiệm đó.
     const configured: Provider[] = options.btmcApiKey
       ? ["phuquy", "pnj", "btmc", "ancarat"]
-      : ["phuquy", "pnj"];
+      : ["phuquy", "pnj", "ancarat"];
     return [
       ...new Set<Provider>([...configured, ...active.map((p) => p.provider)]),
     ];

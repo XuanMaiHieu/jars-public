@@ -165,7 +165,11 @@ describe("price sources", () => {
         { provider: "phuquy", product: "silver_1l" },
       ]),
     );
-    expect(sourcesForPairs(phuquy)).toEqual(["phuquy-html", "btmc"]);
+    expect(sourcesForPairs(phuquy)).toEqual([
+      "phuquy-html",
+      "phuquy-silver-html",
+      "btmc",
+    ]);
     expect(pairsForSource("btmc")).toContainEqual({
       provider: "ancarat",
       product: "silver_1kg",
@@ -258,7 +262,7 @@ describe("price validation and fetching", () => {
       new Set(result.quotes.map((item) => `${item.provider}:${item.product}`))
         .size,
     ).toBe(result.quotes.length);
-    expect(calls).toBe(2);
+    expect(calls).toBe(3);
   });
 
   it("continues BTMC gold after an invalid silver row", async () => {
@@ -389,7 +393,7 @@ describe("price validation and fetching", () => {
     expect(
       result.quotes.find((item) => item.product === "silver_1l"),
     ).toMatchObject({ quote: saved, stale: true, error: "chưa cấu hình BTMC" });
-    expect(calls).toBe(1);
+    expect(calls).toBe(2);
   });
 
   it("calls BTMC once for Phú Quý, BTMC and Ancarat", async () => {
@@ -468,19 +472,19 @@ describe("price validation and fetching", () => {
       now: () => new Date(timestamp),
       store,
     });
-    const result = await fetcher.getQuotes({ providers: ["phuquy"] });
+    const phuquyGold = [pair("phuquy", "ring"), pair("phuquy", "sjc")];
+    const result = await fetcher.getQuotes({ pairs: phuquyGold });
     expect(calls).toBe(1);
     expect(result.quotes).toHaveLength(2);
     expect([...store.daily.keys()]).toContain("2026-09-18:phuquy:ring");
-    await fetcher.getQuotes({ providers: ["phuquy"] });
+    await fetcher.getQuotes({ pairs: phuquyGold });
     expect(calls).toBe(1);
     timestamp += 10_000;
     expect(
-      (await fetcher.getQuotes({ providers: ["phuquy"], force: true }))
-        .throttled,
+      (await fetcher.getQuotes({ pairs: phuquyGold, force: true })).throttled,
     ).toBe(true);
     timestamp += 51_000;
-    await fetcher.getQuotes({ providers: ["phuquy"], force: true });
+    await fetcher.getQuotes({ pairs: phuquyGold, force: true });
     expect(calls).toBe(2);
   });
 
